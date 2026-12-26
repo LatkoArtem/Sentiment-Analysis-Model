@@ -7,6 +7,7 @@ Downloads the dataset into data/. Writes model.pt and epochs.csv to the folder g
 """
 import argparse
 import os
+import sys
 import time
 import urllib.request
 from collections import Counter
@@ -28,12 +29,15 @@ from model import LSTM, MAX_LEN, to_ids, words_of
 # The file and the version the notebook used. Downloads without an account.
 DATA_URL = ('https://www.kaggle.com/api/v1/datasets/download/'
             'bhavikjikadara/imdb-dataset-sentiment-analysis?datasetVersionNumber=1')
+DATA = Path('data/imdb.zip')
 SPECIAL = ['<pad>', '<unk>', '<bos>', '<eos>']
 
 
-def read_reviews(path):
+def read_reviews(path=DATA):
     path = Path(path)
     if not path.exists():
+        if path != DATA:      # someone's own file: do not save the zip under its name
+            sys.exit(f'{path} not found. Without --data the reviews are downloaded.')
         print(f'Downloading 26 MB to {path}')
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix('.part')
@@ -118,9 +122,10 @@ def fit(model, train_batches, val_batches, epochs, device):
 
 
 def linear_model(train, test):
-    """A plain comparison: word counts weighted by rarity and logistic regression, default settings, same words and rows."""
+    """A plain comparison on the same words and rows: word counts weighted by rarity and logistic regression.
+    Words found in a single training review are left out. All other settings are the defaults of scikit-learn."""
     tfidf = TfidfVectorizer(analyzer=lambda words: words, min_df=2)
-    model = LogisticRegression(max_iter=1000).fit(tfidf.fit_transform(train['words']), train['positive'])
+    model = LogisticRegression().fit(tfidf.fit_transform(train['words']), train['positive'])
     return model.score(tfidf.transform(test['words']), test['positive'])
 
 
@@ -129,7 +134,7 @@ def main():
     p.add_argument('--vocab', choices=['train', 'all'], default='train', help='reviews the vocabulary is built from')
     p.add_argument('--epochs', type=int, default=10)
     p.add_argument('--seed', type=int, default=42, help='first weights, dropout and order of the batches; the split is always the same')
-    p.add_argument('--data', default='data/imdb.zip', help='IMDB_dataset.csv or its zip; downloaded if missing')
+    p.add_argument('--data', default=DATA, help='IMDB_dataset.csv or its zip; without this option it is downloaded to %(default)s')
     p.add_argument('--out', default='out')
     p.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     args = p.parse_args()

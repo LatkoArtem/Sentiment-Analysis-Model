@@ -29,9 +29,9 @@ quiet = lambda: contextlib.redirect_stdout(io.StringIO())
 
 
 def reviews(n=100, seed=0):
-    """Made-up reviews with the things found in the real ones: tags, apostrophes, capitals, accents, very long texts."""
+    """Made-up reviews with the things found in the real ones: tags, apostrophes, underscores, capitals, accents, very long texts."""
     r = np.random.default_rng(seed)
-    common = ['slow.<br /><br />And', '<i>plot</i>', 'The', "didn't", 'NOT', 'very', 'café', '10/10', 'actors;', '(all)', "it's", 'a', 'film...', 'story', '\U0001F600']
+    common = ['slow.<br /><br />And', '<i>plot</i>', '_acting_', 'The', "didn't", 'NOT', 'very', 'café', '10/10', 'actors;', '(all)', "it's", 'a', 'film...', 'story', '\U0001F600']
     rows = []
     for i in range(n):
         positive = r.random() < .5
@@ -142,35 +142,61 @@ class WholeRun(unittest.TestCase):
 
     def test_test_reviews_change_nothing_but_the_score(self):
         df = reviews()
-        test_rows = train.split(df)[2].index
+        train_rows, _, test_rows = (part.index.tolist() for part in train.split(df))
         other = df.copy()
         other.loc[test_rows, 'review'] = 'unseen unseen awful'
-        (model, vocab, stop_words), result, epochs, printed = self.run_train(df)
-        (model_2, vocab_2, _), result_2, epochs_2, _ = self.run_train(other)
+        other.loc[test_rows, 'sentiment'] = df.loc[train_rows, 'sentiment'].value_counts().index[-1]      # the rarer answer
+        with mock.patch.object(train, 'linear_model', return_value=.123) as linear:
+            (model, vocab, stop_words), result, epochs, printed = self.run_train(df)
+        (model_2, vocab_2, _), result_2, epochs_2, printed_2 = self.run_train(other)
         self.assertEqual(vocab, vocab_2)
         self.assertEqual(stop_words, STOP_WORDS)
         for a, b in zip(model.state_dict().values(), model_2.state_dict().values()):
             self.assertTrue(torch.equal(a, b))
         pd.testing.assert_frame_equal(epochs, epochs_2)
+        self.assertEqual(len(epochs), 2)
+        self.assertIn('the same answer every time 0.0000', printed_2)
         self.assertNotEqual(result['test_loss'], result_2['test_loss'])
-        self.assertIn('linear model on word counts', printed)
-        _, vocab_all, _ = self.run_train(other, '--vocab', 'all')[0]
+        self.assertFalse(model.training)      # or dropout makes every answer of predict.py different
+        self.assertEqual([part.index.tolist() for part in linear.call_args.args], [train_rows, test_rows])
+        self.assertIn('linear model on word counts 0.1230', printed)
+        _, vocab_all, _ = self.run_train(other, '--vocab', 'all', '--seed', '7')[0]
         self.assertIn('unseen', vocab_all)
+        self.assertEqual(torch.initial_seed(), 7)
 
     def test_linear_model(self):
-        known = pd.DataFrame({'words': [['good', 'film'], ['bad', 'film']] * 5, 'positive': [1, 0] * 5})
-        other = pd.DataFrame({'words': [['good']] * 2 + [['bad']] * 2 + [['good', 'film']], 'positive': [0, 0, 1, 1, 1]})
-        self.assertEqual(train.linear_model(known, other), .2)      # learned from the first table only, so wrong on four of five
+        known = pd.DataFrame({'words': [['good', 'film']] * 7 + [['bad', 'film']] * 4 + [['bad', 'once']], 'positive': [1] * 7 + [0] * 5})
+        other = pd.DataFrame({'words': [['good']] * 2 + [['bad']] * 2, 'positive': [0, 0, 1, 1]})
+        self.assertEqual(train.linear_model(known, other), 0)      # learned from the first table only
+        once = pd.DataFrame({'words': [['once']], 'positive': [1]})
+        self.assertEqual(train.linear_model(known, once), 1)      # a word from a single review is ignored, or the answer would be 0
 
-    def test_copies_are_counted(self):
+    def test_copies_and_long_reviews_are_counted(self):
         df = reviews()
         train_rows, _, test_rows = (part.index for part in train.split(df))
         df.loc[test_rows[:3], 'review'] = df.loc[train_rows[:3], 'review'].tolist()
+        df.loc[train_rows[3:5], 'review'] = ['good ' * 254, 'good ' * 255]      # the first one fits into 256 positions
+        cut = np.mean([len(words) > 254 for words in train.prepare(df, STOP_WORDS)['words']])
         answers = torch.arange(len(test_rows)) >= 3      # wrong on the three copies, right on the rest
         with mock.patch.object(train, 'evaluate', return_value=(.5, answers)):
             _, result, _, printed = self.run_train(df)
         self.assertIn(' 3 test reviews also occur', printed)
+        self.assertIn(f'{cut:.1%} of reviews are longer', printed)
         self.assertEqual((result['test_acc'], result['test_acc_without_copies']), (.7, 1))
+
+
+class Data(unittest.TestCase):
+    def test_only_the_default_file_is_downloaded(self):
+        df = reviews(5)
+        save = lambda url, path: df.to_csv(path, index=False, compression={'method': 'zip', 'archive_name': 'IMDB_dataset.csv'})
+        with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder), quiet(), \
+                mock.patch('urllib.request.urlretrieve', side_effect=save) as download:
+            with self.assertRaisesRegex(SystemExit, 'my.csv not found'):
+                train.read_reviews('my.csv')
+            self.assertEqual((list(Path().iterdir()), download.call_count), ([], 0))
+            for _ in range(2):
+                pd.testing.assert_frame_equal(train.read_reviews(), df)
+            self.assertEqual(download.call_count, 1)
 
 
 class Predict(unittest.TestCase):
@@ -203,7 +229,8 @@ class Predict(unittest.TestCase):
             self.assertEqual(right.tolist(), [probability > 0.5])
 
     def test_command(self):
-        for bias, answer in ((9, 'positive, probability of positive 0.99'), (-9, 'negative, probability of positive 0.00')):
+        torch.nn.init.zeros_(self.model[0].fc.weight)
+        for bias, answer in ((.2, 'positive, probability of positive 0.5498'), (-.2, 'negative, probability of positive 0.4502')):
             torch.nn.init.constant_(self.model[0].fc.bias, bias)
             with quiet() as output, mock.patch.object(predict, 'load', return_value=self.model), \
                     mock.patch('sys.argv', ['predict.py', 'A <b>good</b> film, really', 'It was not.']):
