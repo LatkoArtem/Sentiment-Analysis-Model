@@ -152,7 +152,7 @@ def main():
     test_loss, right = evaluate(model, loader(test, vocab), nn.BCEWithLogitsLoss(), args.device)
     if args.device.startswith('cuda'):
         torch._C._cudnn_clear_dropout_state()      # without it torch 2.14 on Windows ends a finished run with an error code
-    result = {'vocab': args.vocab, 'seed': args.seed, 'epochs': len(history), 'best_epoch': best['epoch'], 'val_acc': best['val_acc'],
+    result = {'vocab': args.vocab, 'seed': args.seed, 'max_epochs': args.epochs, 'epochs': len(history), 'best_epoch': best['epoch'], 'val_acc': best['val_acc'],
               'test_loss': test_loss, 'test_acc': right.float().mean().item(), 'test_acc_without_copies': right[~copies].float().mean().item()}
     print(f'Test of epoch {best["epoch"]}: loss {test_loss:.4f}, accuracy {result["test_acc"]:.4f}, '
           f'{result["test_acc_without_copies"]:.4f} without the copies. {(time.time() - start) / 60:.0f} minutes.')
