@@ -1,0 +1,10 @@
+what,value,printed,in,cell
+Reviews,50000,count    50000.000000,13,22
+"Average length of a review, tokens with <bos> and <eos>",121.797120,mean       121.797120,13,22
+Three quarters of the reviews are not longer than,148,75%        148.000000,13,22
+Longest review,1431,max       1431.000000,13,22
+"Vocabulary, entries",83171,Vocab size: 83171,21,36
+Validation accuracy after epoch 10,0.8736,Val acc: 0.8736,22,38
+Test loss,0.2988,Test Loss: 0.2988,25,42
+Test accuracy,0.8740,Test Accuracy: 0.8740,25,42
+Probability of positive for the example sentence,0.9551,(probability: 0.9551),not run,45
