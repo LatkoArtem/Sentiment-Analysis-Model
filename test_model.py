@@ -159,8 +159,8 @@ class WholeRun(unittest.TestCase):
 
     def test_linear_model(self):
         known = pd.DataFrame({'words': [['good', 'film'], ['bad', 'film']] * 5, 'positive': [1, 0] * 5})
-        new = pd.DataFrame({'words': [['good'], ['bad'], ['bad', 'film'], ['good', 'new']], 'positive': [1, 0, 0, 0]})
-        self.assertEqual(train.linear_model(known, new), .75)
+        other = pd.DataFrame({'words': [['good']] * 2 + [['bad']] * 2 + [['good', 'film']], 'positive': [0, 0, 1, 1, 1]})
+        self.assertEqual(train.linear_model(known, other), .2)      # learned from the first table only, so wrong on four of five
 
     def test_copies_are_counted(self):
         df = reviews()

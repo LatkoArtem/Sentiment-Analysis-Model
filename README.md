@@ -20,7 +20,9 @@ The first number is printed in the [notebook](SentimentClassificationModel.ipynb
 ## What it answers
 
 ```text
-$ python predict.py "I expected a masterpiece and got two hours of nothing." "A good film." "Not a good film."
+$ python predict.py "I expected a masterpiece and got two hours of nothing." \
+    "A good film." "Not a good film."
+
 I expected a masterpiece and got two hours of nothing.
   negative, probability of positive 0.0778
   words it read: expected masterpiece got two hours nothing
@@ -96,7 +98,7 @@ python predict.py "I expected a masterpiece and got two hours of nothing."
 
 `train.py` downloads the reviews (26 MB) into `data/`, trains the network and writes it to `out/model.pt`, about 40 MB. It is not in this repository. With an RTX 3050 laptop card the training took 5 minutes ([output](results/run.txt)). A processor is much slower: one epoch took 31 minutes on a busy laptop ([output](results/cpu.txt)). To try it without a GPU, add `--epochs 1`, but such a model is right only about two times out of three.
 
-On Windows the command above installs PyTorch without GPU support. To use an NVIDIA card, run this first:
+On Windows the command above installs PyTorch without GPU support. To use an NVIDIA card, run this right before `pip install -r requirements.txt`:
 
 ```bash
 pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
