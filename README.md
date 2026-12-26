@@ -116,7 +116,7 @@ Other runs from the table: `python train.py --vocab all`, `--seed 1`, `--epochs 
 
 ```bash
 pip install notebook matplotlib
-python -m zipfile -e data/imdb.zip .
+python -c "import shutil; shutil.unpack_archive('data/imdb.zip')"
 jupyter notebook SentimentClassificationModel.ipynb
 ```
 
