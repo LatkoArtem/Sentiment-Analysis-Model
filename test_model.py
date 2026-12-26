@@ -83,6 +83,9 @@ class SameAsNotebook(unittest.TestCase):
             torch.manual_seed(1)
             run_cells(ns, 32, 38, **{'num_epochs = 10': f'num_epochs = {epochs}'})
             theirs = torch.load('best_model.pt')
+        plt = mock.MagicMock()      # matplotlib is only needed for the notebook
+        with mock.patch.dict('sys.modules', {'matplotlib': mock.Mock(pyplot=plt), 'matplotlib.pyplot': plt}):
+            run_cells(ns, 40)
         torch.manual_seed(1)
         model = LSTM(len(self.vocab))
         batches = train.loader(self.parts[0], self.vocab, shuffle=True), train.loader(self.parts[1], self.vocab)
@@ -93,6 +96,8 @@ class SameAsNotebook(unittest.TestCase):
             np.testing.assert_allclose([row[column] for row in history], ns[name], atol=1e-5, err_msg=name)
         for name, weights in model.state_dict().items():
             np.testing.assert_allclose(weights, theirs[name], atol=1e-4, err_msg=name)
+        # Three lines are drawn. Each has a point for every epoch that was trained, also when training stopped early.
+        self.assertEqual([[len(values) for values in line.args] for line in plt.plot.call_args_list], [[len(history)] * 2] * 3)
         return history, best
 
     def test_training(self):

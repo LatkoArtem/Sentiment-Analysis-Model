@@ -65,7 +65,7 @@ The network has 9,651,457 parameters. 98% of them are the vectors of single word
 
 The run in the notebook, accuracy on 5,000 validation reviews, %, epochs 3 to 10. An epoch is one pass over the training reviews. The first two gave 71.3 and 77.3. Source: [results/notebook_epochs.csv](results/notebook_epochs.csv), printed by cell In [22].
 
-The notebook stops at ten epochs. `train.py --epochs 30` goes on until validation loss has not improved for three epochs. With two seeds of three this helped: accuracy on the test reviews rose from 87.1 to 88.1% and from 86.7 to 89.3%. With the third, training stops at epoch 8 either way.
+The notebook trains for ten epochs at most. `train.py --epochs 30` goes on until validation loss has not improved for three epochs. With two seeds of three this helped: accuracy on the test reviews rose from 87.1 to 88.1% and from 86.7 to 89.3%. With the third, training stops at epoch 8 either way.
 
 ## Results
 
@@ -119,6 +119,8 @@ pip install notebook matplotlib
 python -c "import shutil; shutil.unpack_archive('data/imdb.zip')"
 jupyter notebook SentimentClassificationModel.ipynb
 ```
+
+The notebook sets no seed, so your numbers will differ from the saved ones, and training may stop before the tenth epoch. The cell that draws the plots failed in that case. One line of it was corrected after the run on Kaggle, the saved outputs are from that run.
 
 Tests use made-up reviews. They run the notebook's own cells next to the scripts and check that both give the same words, the same split, and the same weights after training:
 
