@@ -1,0 +1,14 @@
+40,000 reviews to train, 5,000 to validate, 5,000 to test. 61 test reviews also occur in training.
+Vocabulary: 73,782 entries, from train reviews. 8.4% of reviews are longer than 256 positions and get cut.
+9,651,457 parameters, seed 42, cuda, torch 2.14.1+cu126
+Epoch 1/10  train loss 0.6615  val loss 0.6272  val acc 0.6586  37 s
+Epoch 2/10  train loss 0.5782  val loss 0.4876  val acc 0.7640  35 s
+Epoch 3/10  train loss 0.5143  val loss 0.4125  val acc 0.8088  36 s
+Epoch 4/10  train loss 0.4654  val loss 0.4123  val acc 0.8134  34 s
+Epoch 5/10  train loss 0.4351  val loss 0.3618  val acc 0.8380  33 s
+Epoch 6/10  train loss 0.4115  val loss 0.3683  val acc 0.8430  33 s
+Epoch 7/10  train loss 0.3954  val loss 0.3736  val acc 0.8468  33 s
+Epoch 8/10  train loss 0.3755  val loss 0.3660  val acc 0.8500  33 s
+Validation loss has not improved for three epochs, stopping.
+Test of epoch 5: loss 0.3757, accuracy 0.8328, 0.8342 without the copies. 5 minutes.
+For comparison, on the same test reviews: the same answer every time 0.4924, linear model on word counts 0.9010

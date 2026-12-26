@@ -1,0 +1,9 @@
+I expected a masterpiece and got two hours of nothing.
+  negative, probability of positive 0.0778
+  words it read: expected masterpiece got two hours nothing
+A good film.
+  positive, probability of positive 0.7224
+  words it read: good film
+Not a good film.
+  positive, probability of positive 0.7224
+  words it read: good film
