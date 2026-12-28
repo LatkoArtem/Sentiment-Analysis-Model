@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.omc/
+
+# The dataset, the word list and the results of a run. The saved results are in results/.
+/data/
+/out*/
+*.pt
+IMDB_dataset.csv
