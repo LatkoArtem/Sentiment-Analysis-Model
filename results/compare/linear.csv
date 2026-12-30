@@ -1,0 +1,10 @@
+what,features,alpha,validation,other_phrases,test,phrases
+words and pairs,10000,30,0.9196,0.5455,0.918,0.5446
+words and pairs,20000,10,0.9226,0.5455,0.9246,0.5625
+words and pairs,20000,30,0.9228,0.5682,0.9236,0.5625
+words and pairs,20000,100,0.9148,0.5909,0.9182,0.5089
+words and pairs,40000,30,0.9246,0.5455,0.9256,0.5536
+"words and pairs, negations removed",20000,30,0.9196,0.5455,0.9206,0.4911
+"words and pairs, all common words removed",20000,30,0.9094,0.4773,0.9116,0.4732
+words,20000,30,0.8942,0.5,0.9026,0.4464
+"words, negations removed",20000,30,0.894,0.5,0.9016,0.4464
