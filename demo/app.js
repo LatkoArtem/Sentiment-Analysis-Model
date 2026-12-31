@@ -102,10 +102,10 @@ function draw() {
   if (!$('compare').hidden) drawSame()
 }
 
-/** Cyrillic and other letters, or hardly any word the linear model knows. */
+/** Cyrillic and other letters, or hardly any word the linear model knows: it knows at least 24% of every validation review. */
 function foreign() {
   const letters = text.match(/\p{L}/gu) ?? [], known = plan.words.filter(w => linear.weights.has(w.word)).length
-  return letters.filter(c => !/[a-zà-ÿ]/i.test(c)).length > letters.length * .2 || (plan.words.length > 7 && known < plan.words.length * .4)
+  return letters.filter(c => !/[a-zà-ÿ]/i.test(c)).length > letters.length * .2 || (plan.words.length > 7 && known < plan.words.length * .22)
 }
 
 function drawVerdict(empty, model, r) {

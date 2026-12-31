@@ -205,14 +205,14 @@ def main():
             optimizer.zero_grad(set_to_none=True)
             scheduler.step()
             loss_sum += loss.item()
+            now = time.time()
+            spent, last = spent + now - last, now
             if (step + 1) % (20 if args.steps else 100) == 0:
-                now = time.time()
-                spent, last = spent + now - last, now
                 gb = torch.cuda.max_memory_reserved() / 2 ** 30 if device == 'cuda' else 0
                 print(f'epoch {epoch + 1} step {step + 1}/{steps}  loss {loss_sum / (step + 1 - first):.4f}  {spent / 60:.1f} min  {gb:.2f} GB', flush=True)
-                if now - saved_at > args.save_minutes * 60:
-                    save(epoch, step + 1)
-                    saved_at = time.time()
+            if now - saved_at > args.save_minutes * 60:
+                save(epoch, step + 1)
+                saved_at = time.time()
         logits = logits_of(model, x_val, device)
         on_dev = logits_of(model, x_dev, device)
         now = time.time()
