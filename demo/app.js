@@ -129,7 +129,7 @@ function drawLoading() {
   const box = $('loading'), mb = v => num(v / 1e6), key = bert.state + (bert.total ? 1 : 0) + lang
   if (box.dataset.key !== key) {
     box.dataset.key = key
-    box.innerHTML = { idle: () => `<p>${t.offer(mb(compare.bytes ?? 67e6))}</p><button type="button" class="button" id="get">${t.get}</button>`, loading: () => '<p></p><progress max="1"></progress>',
+    box.innerHTML = { idle: () => `<p>${t.offer(num(compare.models.distilbert.mb))}</p><button type="button" class="button" id="get">${t.get}</button>`, loading: () => '<p></p><progress max="1"></progress>',
       failed: () => `<p>${t.failed}</p><button type="button" class="button" id="get">${t.again}</button>`, ready: () => '' }[bert.state]()
   }
   if (bert.state === 'loading') {

@@ -9,7 +9,7 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 **[Open the live demo](https://latkoartem.github.io/Sentiment-Analysis-Model/)**, in English or Ukrainian.
 
-<img src="assets/screens/review.webp" alt="@@ALT@@" width="100%">
+<img src="assets/screens/review.webp" alt="The answer of the page to a review of seven sentences: Positive, 95% sure. Below it every sentence with a sign and a percentage of its own and the words that moved it underlined, then a table of the sentences that moved the whole answer most" width="100%">
 
 | **94.5%** | **76.8%** | **68 MB** |
 |---|---|---|
@@ -26,6 +26,8 @@ Reads a film review in English and says whether it is positive or negative, sent
 - Point at a word to see what the sentence would be without it.
 - Compare pairs such as "Two hours without a single dull moment" and "Two hours without a single laugh".
 - Open "Compare models" to see how four models answered the same text and all 112 phrases of the negation test.
+
+<img src="assets/screens/not.webp" alt="The answer to Not a good film: Negative, 94% sure. A table shows that without the word Not the sentence would be 83% positive" width="100%">
 
 The text you paste stays in the browser. The models know only English and only film reviews; for another language the page says that the answer means nothing.
 
@@ -62,7 +64,7 @@ flowchart LR
 
 - **DistilBERT** is a small language model that had read books and Wikipedia before. [train_new.py](train_new.py) trained all of its 67 million parameters further on the reviews and on single sentences from them, twice through. A review longer than 512 pieces of words keeps its first quarter and its end.
 - **The colours are measured, not guessed.** The page takes a word out, reads its sentence again and compares the two answers. This is called occlusion. For the linear model the colour is the exact weight of the word.
-- **How sure it is.** One number, chosen on 5,000 validation reviews, brings the percentages in line with how often the model is right. Answers it calls at least 95% sure are right in 98.7% of the test reviews. Doubtful answers still look surer than they are: below 95% it says 85% on average and is right in 74%.
+- **How sure it is.** One number, chosen on 5,000 validation reviews, brings the percentages closer to how often the model is right. Answers it calls at least 95% sure are right in 98.7% of the test reviews. Doubtful answers still look surer than they are: below 95% it says 85% on average and is right in 74%.
 - **The same answers everywhere.** [demo/models.js](demo/models.js) prepares the text and runs the linear model without libraries. Tests compare it with Python word by word, and the 8-bit file with PyTorch.
 
 ## The original network
@@ -86,11 +88,11 @@ To train the models, use Python 3.12. The reviews download without an account:
 python -m venv .venv
 source .venv/bin/activate      # Windows: source .venv/Scripts/activate
 pip install -r requirements.txt -r requirements-new.txt
-python linear.py                    # the linear model, writes demo/linear.json, a few minutes
-python train_new.py network         # the new network
-python train_new.py distilbert --short      # DistilBERT, half an hour on an RTX 3050 laptop GPU
-python export.py out/distilbert-short-0 --check     # the 8-bit file for the page and its score
-python evaluation.py                # scores whatever has been trained on the same test
+python linear.py                                  # the linear model, writes demo/linear.json, a few minutes
+python train_new.py network                       # the new network
+python train_new.py distilbert --short            # DistilBERT, half an hour on an RTX 3050 laptop GPU
+python export.py out/distilbert-short-0 --check   # the 8-bit file for the page and its score
+python evaluation.py                              # scores whatever has been trained on the same test
 ```
 
 On Windows this installs PyTorch without GPU support. For an NVIDIA GPU, first run `pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126`. A training that was interrupted goes on from its last save with the same command.
@@ -107,7 +109,7 @@ python -m unittest -v
 
 - Irony often fools it. A review that thanks the director for a masterpiece best watched on fast forward counts as praise.
 - The mark of a single sentence is less certain than the answer for the whole text. In training a sentence got the answer of its whole review, and there is no test for sentences inside reviews.
-- The phrase test is small and written by one person. Its interval is about 15 points wide.
+- The phrase test is small and written by one person. Its interval is about 16 points wide.
 - DistilBERT was trained once in its final form, so how much another seed would change is unknown.
 - The page was checked in desktop Chrome, also at phone width. On a real phone the time of an answer has not been measured.
 
