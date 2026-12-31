@@ -9,7 +9,8 @@ const ICONS = { up: '<path d="M3 8h10M8 3v10"/>', down: '<path d="M3 8h10"/>', e
 const icon = name => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`
 const safe = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const EDGE = .15                                   // closer than this to 50% the page says "could be either"
-const LEVELS = [.25, 1, 2.5]                       // change of log odds for the three strengths of colour
+// Change of log odds for the three strengths of colour. Rounding to 8 bits alone moves an answer of DistilBERT by about .2.
+const LEVELS = { distilbert: [.4, 1, 2.5], linear: [.25, 1, 2.5] }
 
 let lang = saved('lang') ?? (navigator.language?.startsWith('uk') ? 'uk' : 'en')
 let t = TEXT[lang]
@@ -24,7 +25,7 @@ const side = p => Math.abs(p - .5) < EDGE ? 'even' : p > .5 ? 'up' : 'down'
 const sign = { up: '+', down: '−', even: '±' }
 const odds = p => { const q = Math.min(1 - 1e-6, Math.max(1e-6, p)); return Math.log(q / (1 - q)) }
 const said = p => side(p) === 'even' ? `${t.even}, ${t.share(percent(Math.max(p, 1 - p)), p >= .5)}` : t.share(percent(Math.max(p, 1 - p)), p > .5)
-const level = effect => { const n = LEVELS.filter(x => Math.abs(effect) >= x).length; return n ? (effect > 0 ? 'u' : 'd') + n : '' }
+const level = (effect, model) => { const n = LEVELS[model].filter(x => Math.abs(effect) >= x).length; return n ? (effect > 0 ? 'u' : 'd') + n : '' }
 
 /* ---------- reading ---------- */
 
@@ -148,7 +149,7 @@ function drawLines(model, r) {
     plan.words.forEach((w, i) => {
       if (w.n !== n) return
       const effect = r?.words[i]
-      html += safe(text.slice(from, w.start)) + `<mark data-i="${i}" class="${effect === undefined ? 'waiting' : level(effect)}">${safe(text.slice(w.start, w.end))}</mark>`
+      html += safe(text.slice(from, w.start)) + `<mark data-i="${i}" class="${effect === undefined ? 'waiting' : level(effect, model)}">${safe(text.slice(w.start, w.end))}</mark>`
       from = w.end
     })
     html += safe(text.slice(from, line.end))

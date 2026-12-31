@@ -155,7 +155,7 @@ td { padding: 9px 12px; border-top: 1px solid var(--hairline); vertical-align: m
 th:first-child, td:first-child { padding-left: 16px } th:last-child, td:last-child { padding-right: 16px }
 .num { text-align: right; white-space: nowrap }
 #moved .wide { width: 150px }
-#moved .what { overflow-wrap: anywhere }
+#moved .what { overflow-wrap: anywhere } #moved .what:has(.no) { padding-left: 36px; text-indent: -20px } #moved .no { text-indent: 0 }
 #moved .no { display: inline-block; width: 20px; padding: 0; text-align: left; line-height: inherit }
 .shift { position: relative; display: block; width: 100%; min-width: 72px; height: 10px; background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat }
 .shift i { position: absolute; top: 1px; bottom: 1px; border-radius: 2px; background: var(--up) }
