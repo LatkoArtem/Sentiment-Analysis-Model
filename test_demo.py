@@ -155,6 +155,13 @@ class Results(unittest.TestCase):
             got = evaluation.score(on_reviews[runs], on_phrases[runs])
             np.testing.assert_allclose([got[k] for k in table], row, atol=2e-4, err_msg=name)
 
+    def test_described_mistakes_are_the_most_confident_ones(self):
+        test, p = pd.read_csv(evaluation.LIST), pd.read_csv(evaluation.RESULTS / 'reviews.csv')['distilbert-int8']
+        wrong = test[((p > .5) != test['positive']) & (test['copy'] == 0)].assign(sure=np.maximum(p, 1 - p)).nlargest(20, 'sure')
+        described = pd.read_csv(evaluation.RESULTS / 'mistakes.csv')
+        self.assertEqual(described['row'].tolist(), wrong['row'].tolist())
+        self.assertEqual(described['label'].tolist(), wrong['positive'].map({1: 'positive', 0: 'negative'}).tolist())
+
     def test_page_shows_them(self):
         page = json.loads((HERE / 'demo/compare.json').read_text('utf-8'))
         table = pd.read_csv(evaluation.RESULTS / 'metrics.csv').set_index('model')

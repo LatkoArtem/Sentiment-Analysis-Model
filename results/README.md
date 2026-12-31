@@ -14,12 +14,12 @@ The files were committed before the first new model was trained. The interval is
 
 | | 4,930 reviews | 112 phrases | Both of a pair |
 |---|---|---|---|
-| First network, average of 3 runs @@ROW_FIRST@@
-| Linear model @@ROW_LINEAR@@
-| New network, average of 3 runs @@ROW_NET@@
-| DistilBERT, whole reviews only @@ROW_BERT0@@
-| DistilBERT, also single sentences @@ROW_SHORT@@
-| **The same in 8 bits, in the page** @@ROW_BERT@@
+| First network, average of 3 runs | 85.8% (84.9 to 86.6) | 46.1% (41 to 51) | 6.6% |
+| Linear model | 92.3% (91.6 to 93.1) | 56.3% (47 to 65) | 28.6% |
+| New network, average of 3 runs | 92.1% (91.5 to 92.8) | 54.2% (47 to 62) | 22.6% |
+| DistilBERT, whole reviews only | 94.2% (93.6 to 94.9) | 72.3% (64 to 79) | 50.0% |
+| DistilBERT, also single sentences | 94.5% (93.8 to 95.1) | 78.6% (71 to 86) | 62.5% |
+| **The same in 8 bits, in the page** | **94.5%** (93.9 to 95.2) | **76.8%** (69 to 85) | **60.7%** |
 
 Always answering "positive" gives 51.0% of the reviews and half of the phrases. Every run on its own: [compare/metrics.csv](compare/metrics.csv).
 
@@ -27,7 +27,13 @@ Phrases judged right, by kind:
 
 | | First network | Linear | New network | DistilBERT, whole reviews | DistilBERT in the page | Of |
 |---|---|---|---|---|---|---|
-@@KINDS@@
+| "A good film." and "Not a good film." | 10.7 | 17 | 17.0 | 20 | 19 | 20 |
+| "The acting is bad." and "Not a bad film at all." | 9.7 | 11 | 9.7 | 17 | 18 | 20 |
+| two negations | 4.7 | 4 | 3.0 | 6 | 6 | 12 |
+| hardly, barely, far from | 7.0 | 7 | 7.0 | 10 | 11 | 14 |
+| without, nothing, none | 5.7 | 9 | 7.7 | 9 | 11 | 14 |
+| expected one thing, got another | 6.3 | 6 | 8.3 | 9 | 11 | 20 |
+| a negation that turns nothing around | 7.7 | 9 | 8.0 | 10 | 10 | 12 |
 
 ## What keeping "not" gave
 
@@ -60,7 +66,7 @@ The page reads single sentences, and in training DistilBERT had only seen whole 
 
 ## Where DistilBERT is wrong
 
-In @@WRONG@@ of the 4,930 reviews. It knows when it is likely to be wrong, but not how likely: of the answers it calls at least 95% sure @@SURE@@% are right, of the rest @@BELOW@@%, while it says @@SAID@@% on average.
+In 271 of the 4,930 reviews. It knows when it is likely to be wrong, but not how likely: of the answers it calls at least 95% sure 98.7% are right, of the rest 74%, while it says 85% on average.
 
 I read the 20 mistakes it was most sure of. The words are mine, the rows are those of the dataset:
 
@@ -69,29 +75,29 @@ I read the 20 mistakes it was most sure of. The words are mine, the rows are tho
 | 7776 | negative | label against the text | recommends the film and rates it 8 out of 10 |
 | 49486 | negative | label against the text | calls a prison horror film one of its director's best and tells horror fans to watch it |
 | 25224 | positive | not about the film | retells real rescues by fighter pilots to argue with another reviewer |
+| 2982 | negative | label against the text | praises a series of video games after saying sorry to disagree |
 | 35009 | negative | label against the text | admits many faults but enjoys the film and tells horror fans to own it |
 | 11597 | negative | joking | praises a promotional film for a video disc player as if it were a drama |
-| 2982 | negative | label against the text | praises a series of video games after saying sorry to disagree |
-| 42415 | positive | label against the text | likes two actors but finds the film a waste that needs a new cut |
+| 15311 | negative | joking | wants every award for the film and rates it 20 out of 10 |
 | 37622 | negative | irony | compliments the actors of a film it calls propaganda and lists what the film leaves out |
 | 24551 | negative | label against the text | admires the lead of an early sound film and asks for it to be released |
-| 15311 | negative | joking | wants every award for the film and rates it 20 out of 10 |
-| 47082 | negative | irony | congratulates the director on a parody that is best watched on fast forward |
-| 46901 | negative | label against the text | praises the actors of an old adventure romance and is glad it was found |
-| 36691 | negative | label against the text | disliked the film long ago and now looks for a copy because such films turned out brilliant |
+| 42415 | positive | label against the text | likes two actors but finds the film a waste that needs a new cut |
 | 29752 | negative | irony | calls the film a crowning achievement and then describes the brain damage it causes |
+| 46901 | negative | label against the text | praises the actors of an old adventure romance and is glad it was found |
+| 6927 | negative | mixed | finds a silent comedy weaker than others by the same pair and still worth a look |
+| 47082 | negative | irony | congratulates the director on a parody that is best watched on fast forward |
+| 27955 | negative | mixed | remembers a teen film fondly and says it was better in memory |
 | 40714 | negative | irony | thanks the director for violence and says he deserves a medal |
 | 17280 | negative | label against the text | came to enjoy a short film after watching it five times |
-| 27955 | negative | mixed | remembers a teen film fondly and says it was better in memory |
-| 34885 | positive | label against the text | finds the film a failed and mediocre attempt with a good soundtrack |
-| 12005 | positive | mixed | respects a harsh police drama but would not choose it for an evening |
-| 6927 | negative | mixed | finds a silent comedy weaker than others by the same pair and still worth a look |
+| 28079 | negative | mixed | retells the plot and the cast at length and calls the film adequate at the very end |
+| 200 | negative | mixed | finds a television film interesting and some of its acting perfunctory |
+| 10434 | negative | mixed | enjoys old films of this kind and explains only later why not this one |
 
-In ten of them the answer in the dataset contradicts the text, so the real share of mistakes is somewhat lower than the table says. This holds for all models.
+In eight of them the answer in the dataset contradicts the text, by my reading. So part of the mistakes, of this model and of the others, belong to the dataset.
 
 ## The file for the page
 
-The page gets the weights in 8 bits instead of 32: 67.6 MB instead of 267.9. On all 5,000 reviews the small file is right in @@INT8_ALL@@% and the full model in @@FULL_ALL@@%, and they take different sides on @@DIFF@@ reviews. On the phrases it is @@INT8_P@@ against @@FULL_P@@%. `python export.py out/distilbert-short-0 --check` counts this on the CPU, one text at a time like the page.
+The page gets the weights in 8 bits instead of 32: 67.6 MB instead of 267.9. On all 5,000 reviews the small file is right in 94.56% and the full model in 94.54%, and they take different sides on 35 reviews. On the phrases it is 76.8 against 78.6%. `python export.py out/distilbert-short-0 --check` counts this on the CPU, one text at a time like the page.
 
 This is the second small file. The first had one scale for a whole table of weights and lost 0.7 points on the reviews and 4.5 on the phrases of the test. That sent me to compare ways of packing, on 400 validation reviews and the 44 other phrases, not on the test:
 
