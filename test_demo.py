@@ -114,6 +114,9 @@ class Export(unittest.TestCase):
                 onnx.session = onnxruntime.InferenceSession(str(path), providers=['CPUExecutionProvider'])
                 np.testing.assert_allclose(onnx.read(items), expected, atol=off, err_msg=f'int8 {int8}')
                 del onnx
+            import onnx
+            left = [t.name for t in onnx.load(path).graph.initializer if t.data_type == onnx.TensorProto.FLOAT and np.prod(t.dims) > 1000]
+            self.assertEqual(left, [], 'tables of weights still in 32 bits')
 
 
 class ShippedModel(unittest.TestCase):

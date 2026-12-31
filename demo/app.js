@@ -241,7 +241,7 @@ function setLanguage(next) {
   const plus = p => `<i class="${p.positive ? 'up-text' : 'down-text'}" aria-hidden="true">${sign[p.positive ? 'up' : 'down']}</i>`
   const pick = (value, label) => `<li><button type="button" class="pick" data-text="${safe(value)}" aria-pressed="false">${label}</button></li>`
   const pairs = [1, 34, 41].map(n => compare.phrases.filter(p => p.pair === n)).map(pair => `<ul class="pair">${pair.map(p => pick(p.text, `${plus(p)}<span lang="en">${safe(p.text)}</span>`)).join('')}</ul>`)
-  $('examples').innerHTML = `<h3>${t.pairs}</h3>${pairs.join('')}<h3>${t.longer}</h3><ul>${examples.map(e => pick(e.text, t.titles[e.key])).join('')}</ul>`
+  $('examples').innerHTML = `<h2>${t.pairs}</h2>${pairs.join('')}<h2>${t.longer}</h2><ul>${examples.map(e => pick(e.text, t.titles[e.key])).join('')}</ul>`
   drawCompare()
   render()
 }
@@ -297,7 +297,7 @@ $('text').addEventListener('input', () => { text = $('text').value; read() })
 try {
   const [weights, texts, scores] = await Promise.all(['linear.json', 'examples.json', 'compare.json'].map(json))
   linear = new LinearModel(weights); examples = texts; compare = scores
-  if (innerWidth < 1024) document.querySelector('.examples').open = false
+  document.querySelector('.examples').open = innerWidth >= 1024      // on a phone the answer comes first
   setLanguage(lang)
   setTab(location.hash === '#compare' ? 'compare' : 'review')
   setText(compare.phrases.find(p => p.pair === 1 && !p.positive).text)
@@ -308,3 +308,4 @@ try {
   console.error(error)
   $('verdict').innerHTML = `<p class="empty">${t.broken}</p>`
 }
+document.querySelector('main').classList.remove('starting')
