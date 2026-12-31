@@ -1,5 +1,6 @@
 name,seed,epochs,best_epoch,val_acc,dev_phrases,temperature,minutes,mb
 distilbert-0,0,2,2,0.9376,0.7955,1.62,19.1249,267.9
+distilbert-short-0,0,2,2,0.946,0.7955,1.66,33.245,267.9
 first-1,1,10,10,0.8756,,,,40.2
 first-2,2,10,10,0.8704,,,,40.2
 first-42,42,8,5,0.838,,,,40.2

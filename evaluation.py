@@ -124,9 +124,11 @@ def for_page(on_reviews, on_phrases, on_examples, training):
                         'phrases_range': [s['phrases_low'], s['phrases_high']], 'pairs': s['pairs'], 'mb': training['mb'].get(shown[name])}
     page = {'reviews': int((test['copy'] == 0).sum()), 'copies': int(test['copy'].sum()), 'models': models}
     if 'distilbert' in shown:
-        p, new = on_reviews[shown['distilbert']], test['copy'] == 0
-        sure = new & (np.maximum(p, 1 - p) >= .95)
-        page['calibration'] = {'from': .95, 'right': ((p > .5) == test['positive'])[sure].mean(), 'reviews': int(sure.sum())}
+        new = test['copy'] == 0
+        p, positive = on_reviews[shown['distilbert']][new], test['positive'][new]
+        right, sure = (p > .5) == positive, np.maximum(p, 1 - p)
+        page['calibration'] = {'from': .95, 'right': right[sure >= .95].mean(), 'reviews': int((sure >= .95).sum()),
+                               'below': {'right': right[sure < .95].mean(), 'said': sure[sure < .95].mean()}}
     answers = lambda table, i: {name: float(table[run][i].round(4)) for name, run in shown.items()}
     page['phrases'] = [{**row, 'answers': answers(on_phrases, i)} for i, row in enumerate(neg.to_dict('records'))]
     page['examples'] = [{'key': e['key'], 'answers': answers(on_examples, i)} for i, e in enumerate(examples())]

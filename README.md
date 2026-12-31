@@ -11,7 +11,12 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 <img src="assets/screens/review.webp" alt="@@ALT@@" width="100%">
 
-@@NUMBERS@@
+| **@@R@@%** | **@@P@@%** | **67 MB** |
+|---|---|---|
+| of 4,930 test reviews judged right. The first network of this project gets @@FIRST_R@@%, always saying "positive" gets 51.0% | of 112 phrases with a negation judged right. The first network gets @@FIRST_P@@%, guessing gets 50% | to download once. Until it arrives a linear model of 0.3 MB answers, 92.3% right |
+
+> [!NOTE]
+> This is a study project. The models know film reviews and nothing else, and irony still fools them.
 
 <img src="assets/divider.webp" alt="" width="100%">
 
@@ -24,7 +29,22 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 The text you paste stays in the browser. The models know only English and only film reviews; for another language the page says that the answer means nothing.
 
-@@COMPARE@@
+## Four models on the same test
+
+The 5,000 reviews and the 112 phrases were [chosen and committed](results/README.md#the-test-fixed-before-any-training) before any new model was trained. The phrases come in pairs with almost the same words and opposite answers, so a model that only collects good and bad words gets about half of them.
+
+| Model | Reviews judged right | Phrases judged right | Both of a pair | Size |
+|---|---|---|---|---|
+| First network, "not" removed, 3 runs @@ROW_FIRST@@ 40 MB |
+| Linear, words and pairs of words @@ROW_LINEAR@@ 0.3 MB |
+| New network from nothing, "not" kept, 3 runs @@ROW_NET@@ 17 MB |
+| **DistilBERT, in the browser** @@ROW_BERT@@ 67 MB |
+
+In brackets are 95% intervals. 70 of the 5,000 reviews repeat a training review and are not counted here. Several runs are averaged.
+
+**What keeping "not" gave.** Less than I had hoped. In the linear model, where nothing else changes, it moved the reviews from 92.1 to 92.4% of all 5,000 and the phrases from 49 to 56%. It learned the plain "not good": @@PLAIN_LIN@@ of 20 such phrases. On everything harder it stayed at a coin toss, @@REST_LIN@@ of @@REST@@, and so did the new network. A review has two hundred words, and most give the opinion away without any negation, so there is little to learn it from. DistilBERT had read a lot of English before it saw a review and gets @@REST_BERT@@ of those @@REST@@. The trials are in [results/README.md](results/README.md#what-keeping-not-gave).
+
+**Where DistilBERT is still wrong.** It gets @@DOUBLE@@ of 12 phrases with two negations, such as "There isn't a scene that doesn't work", and @@EXPECTED@@ of 20 where something was expected and something else came. I also read its 20 most confident mistakes on reviews: four are irony, and in ten the answer in the dataset contradicts the text. [All 20 in a table](results/README.md#where-distilbert-is-wrong).
 
 ## How it works
 
@@ -38,9 +58,9 @@ flowchart LR
   classDef gap fill:none,stroke:none
 ```
 
-- **DistilBERT** is a small language model that had read books and Wikipedia before. [train_new.py](train_new.py) trained all of its 67 million parameters further on the reviews, twice through. A review longer than 512 pieces of words keeps its first quarter and its end.
+- **DistilBERT** is a small language model that had read books and Wikipedia before. [train_new.py](train_new.py) trained all of its 67 million parameters further on the reviews and on single sentences from them, twice through. A review longer than 512 pieces of words keeps its first quarter and its end.
 - **The colours are measured, not guessed.** The page takes a word out, reads its sentence again and compares the two answers. This is called occlusion. For the linear model the colour is the exact weight of the word.
-- **How sure it is.** One number, chosen on 5,000 validation reviews, brings the percentages in line with how often the model is right. @@CALIBRATION@@
+- **How sure it is.** One number, chosen on 5,000 validation reviews, brings the percentages in line with how often the model is right. Answers it calls at least 95% sure are right in @@SURE@@% of the test reviews. Doubtful answers still look surer than they are: below 95% it says @@SAID@@% on average and is right in @@BELOW@@%.
 - **The same answers everywhere.** [demo/models.js](demo/models.js) prepares the text and runs the linear model without libraries. Tests compare it with Python word by word, and the 8-bit file with PyTorch.
 
 ## The original network
@@ -64,10 +84,10 @@ To train the models, use Python 3.12. The reviews download without an account:
 python -m venv .venv
 source .venv/bin/activate      # Windows: source .venv/Scripts/activate
 pip install -r requirements.txt -r requirements-new.txt
-python linear.py                    # the linear model, writes demo/linear.json, @@LINEAR_MIN@@
+python linear.py                    # the linear model, writes demo/linear.json, a few minutes
 python train_new.py network         # the new network
-python train_new.py distilbert      # DistilBERT, @@BERT_MIN@@ on an RTX 3050 laptop GPU
-python export.py out/distilbert-0   # the 8-bit file for the page
+python train_new.py distilbert --short      # DistilBERT, half an hour on an RTX 3050 laptop GPU
+python export.py out/distilbert-short-0 --check     # the 8-bit file for the page and its score
 python evaluation.py                # scores whatever has been trained on the same test
 ```
 
@@ -83,7 +103,11 @@ python -m unittest -v
 
 ## What it does not do yet
 
-@@LIMITS@@
+- Irony often fools it. A review that thanks the director for a masterpiece best watched on fast forward counts as praise.
+- The mark of a single sentence is less certain than the answer for the whole text. In training a sentence got the answer of its whole review, and there is no test for sentences inside reviews.
+- The phrase test is small and written by one person. Its interval is about 15 points wide.
+- DistilBERT was trained once in its final form, so how much another seed would change is unknown.
+- The page was checked in desktop Chrome, also at phone width. On a real phone the time of an answer has not been measured.
 
 ## License
 

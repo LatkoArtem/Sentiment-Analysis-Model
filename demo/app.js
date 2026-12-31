@@ -115,10 +115,12 @@ function drawVerdict(empty, model, r) {
   const p = r?.whole ?? .5, at = side(p), up = p > .5
   const state = !r ? `<span class="state">${t.reading}</span>`
     : `<span class="state ${at}">${icon(at)}${at === 'even' ? t.even : up ? t.positive : t.negative}</span><span class="sure">${at === 'even' ? t.leans(up) : t.sure(percent(Math.max(p, 1 - p)))}</span>`
+  const right = (compare.phrases.find(x => x.text === text) ?? examples.find(x => x.text === text))?.positive      // known for the test phrases and the examples
+  const miss = r && right != null && (at === 'even' || up !== !!right) ? `<p class="aside">${t.miss(right, at !== 'even')}</p>` : ''
   const focus = document.activeElement?.dataset?.model
   $('verdict').innerHTML = `<div class="said"><span role="status" class="said">${state}</span><div class="models" role="group" aria-label="${t.switch}">${choice}</div></div>
     <div class="scale" aria-hidden="true"><i style="flex-grow:${100 - percent(p)}"></i><i style="flex-grow:${percent(p)}"></i></div>
-    <p class="ends"><span>${t.share(100 - percent(p), false)}</span><span>${t.share(percent(p), true)}</span></p>${r?.cut ? `<p class="aside">${t.cut}</p>` : ''}`
+    <p class="ends"><span>${t.share(100 - percent(p), false)}</span><span>${t.share(percent(p), true)}</span></p>${miss}${r?.cut ? `<p class="aside">${t.cut}</p>` : ''}`
   if (focus) $('verdict').querySelector(`[data-model=${focus}]`)?.focus()
 }
 
@@ -164,10 +166,10 @@ function drawMoved(r) {
   const after = byLine ? r.without : r.after ?? r.words.map(effect => sigmoid(odds(r.whole) - effect))
   const rows = Array.from(after, (p, i) => p === undefined ? null : { i, p, change: r.whole - p }).filter(x => x && Math.abs(x.change) >= .02).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 6)
   if (!rows.length) return void ($('moved').innerHTML = `<p class="empty">${!r.finished ? t.reading : byLine ? t.nothingLines : t.nothing}</p>`)
-  const points = v => `${v > 0 ? '+' : '−'}${num(Math.abs(v) * 100)}`
+  const widest = Math.max(.5, Math.abs(rows[0].change)), points = v => `${v > 0 ? '+' : '−'}${num(Math.abs(v) * 100)}`
   $('moved').innerHTML = `<table><thead><tr><th>${byLine ? t.sentence : t.word}</th><th class="wide">${t.effect}</th><th class="num"><span class="hidden">±</span></th><th class="num">${t.without}</th></tr></thead><tbody>${rows.map(({ i, p, change }) => {
     const what = byLine ? `<span class="no">${i + 1}</span>${safe(short(text.slice(plan.lines[i].start, plan.lines[i].end)))}` : safe(text.slice(plan.words[i].start, plan.words[i].end))
-    const width = Math.max(1.5, Math.abs(change) * 50)
+    const width = Math.max(1.5, Math.abs(change) / widest * 50)
     return `<tr><td class="what" lang="en">${what}</td><td class="wide"><span class="shift" aria-hidden="true"><i class="${change > 0 ? 'up' : 'down'}" style="width:${width}%;left:${change > 0 ? 50 : 50 - width}%"></i></span></td>
       <td class="num ${change > 0 ? 'up-text' : 'down-text'}">${points(change)}</td><td class="num">${percent(p)}%</td></tr>`
   }).join('')}</tbody></table>`
@@ -234,7 +236,7 @@ function setLanguage(next) {
   $('text').placeholder = t.placeholder
   $('about').innerHTML = t.aboutText.map(p => `<p>${p}</p>`).join('')
   const c = compare.calibration
-  $('how').innerHTML = t.howText.map((p, i) => `<p>${p}${i === 3 && c ? ' ' + t.calibration(num(c.from * 100), num(c.right * 100), num(c.reviews)) : ''}</p>`).join('')
+  $('how').innerHTML = t.howText.map((p, i) => `<p>${p}${i === 3 && c ? ' ' + t.calibration(...[c.from * 100, c.right * 100, c.reviews, c.below.right * 100, c.below.said * 100].map(x => num(Math.round(x)))) : ''}</p>`).join('')
   const plus = p => `<i class="${p.positive ? 'up-text' : 'down-text'}" aria-hidden="true">${sign[p.positive ? 'up' : 'down']}</i>`
   const pick = (value, label) => `<li><button type="button" class="pick" data-text="${safe(value)}" aria-pressed="false">${label}</button></li>`
   const pairs = [1, 34, 41].map(n => compare.phrases.filter(p => p.pair === n)).map(pair => `<ul class="pair">${pair.map(p => pick(p.text, `${plus(p)}<span lang="en">${safe(p.text)}</span>`)).join('')}</ul>`)

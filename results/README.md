@@ -12,7 +12,22 @@ The files were committed before the first new model was trained. The interval is
 
 ## Four models
 
-@@MODELS@@
+| | 4,930 reviews | 112 phrases | Both of a pair |
+|---|---|---|---|
+| First network, average of 3 runs @@ROW_FIRST@@
+| Linear model @@ROW_LINEAR@@
+| New network, average of 3 runs @@ROW_NET@@
+| DistilBERT, whole reviews only @@ROW_BERT0@@
+| DistilBERT, also single sentences @@ROW_SHORT@@
+| **The same in 8 bits, in the page** @@ROW_BERT@@
+
+Always answering "positive" gives 51.0% of the reviews and half of the phrases. Every run on its own: [compare/metrics.csv](compare/metrics.csv).
+
+Phrases judged right, by kind:
+
+| | First network | Linear | New network | DistilBERT, whole reviews | DistilBERT in the page | Of |
+|---|---|---|---|---|---|---|
+@@KINDS@@
 
 ## What keeping "not" gave
 
@@ -28,7 +43,9 @@ The linear model shows it best, because nothing else changes between the rows an
 
 These are all 5,000 reviews. Source: [compare/linear.csv](compare/linear.csv), `python linear.py --compare`. The 20,000 features and the strength of the smoothing were chosen on the validation reviews: 40,000 features gave 0.2 points more and a file twice as large.
 
-@@NEGATION@@
+So most of the gain over single words comes from pairs of words, and keeping the negations adds 0.3 points on reviews, less than the interval of the test. On the phrases it adds 7 points, nearly all of them in the plain kind, "not good".
+
+The new network was trained only with the negations kept. The same network without them (`--drop-negations`) was planned and left out: the GPU time set aside for this comparison had run out.
 
 ### DistilBERT, twice
 
@@ -43,15 +60,54 @@ The page reads single sentences, and in training DistilBERT had only seen whole 
 
 ## Where DistilBERT is wrong
 
-@@WRONG@@
+In @@WRONG@@ of the 4,930 reviews. It knows when it is likely to be wrong, but not how likely: of the answers it calls at least 95% sure @@SURE@@% are right, of the rest @@BELOW@@%, while it says @@SAID@@% on average.
+
+I read the 20 mistakes it was most sure of. The words are mine, the rows are those of the dataset:
+
+| Row | In the dataset | | What the review does |
+|---|---|---|---|
+| 7776 | negative | label against the text | recommends the film and rates it 8 out of 10 |
+| 49486 | negative | label against the text | calls a prison horror film one of its director's best and tells horror fans to watch it |
+| 25224 | positive | not about the film | retells real rescues by fighter pilots to argue with another reviewer |
+| 35009 | negative | label against the text | admits many faults but enjoys the film and tells horror fans to own it |
+| 11597 | negative | joking | praises a promotional film for a video disc player as if it were a drama |
+| 2982 | negative | label against the text | praises a series of video games after saying sorry to disagree |
+| 42415 | positive | label against the text | likes two actors but finds the film a waste that needs a new cut |
+| 37622 | negative | irony | compliments the actors of a film it calls propaganda and lists what the film leaves out |
+| 24551 | negative | label against the text | admires the lead of an early sound film and asks for it to be released |
+| 15311 | negative | joking | wants every award for the film and rates it 20 out of 10 |
+| 47082 | negative | irony | congratulates the director on a parody that is best watched on fast forward |
+| 46901 | negative | label against the text | praises the actors of an old adventure romance and is glad it was found |
+| 36691 | negative | label against the text | disliked the film long ago and now looks for a copy because such films turned out brilliant |
+| 29752 | negative | irony | calls the film a crowning achievement and then describes the brain damage it causes |
+| 40714 | negative | irony | thanks the director for violence and says he deserves a medal |
+| 17280 | negative | label against the text | came to enjoy a short film after watching it five times |
+| 27955 | negative | mixed | remembers a teen film fondly and says it was better in memory |
+| 34885 | positive | label against the text | finds the film a failed and mediocre attempt with a good soundtrack |
+| 12005 | positive | mixed | respects a harsh police drama but would not choose it for an evening |
+| 6927 | negative | mixed | finds a silent comedy weaker than others by the same pair and still worth a look |
+
+In ten of them the answer in the dataset contradicts the text, so the real share of mistakes is somewhat lower than the table says. This holds for all models.
 
 ## The file for the page
 
-@@INT8@@
+The page gets the weights in 8 bits instead of 32: 67.3 MB instead of 267.9. On all 5,000 reviews the small file gets @@INT8_ALL@@% and the full model @@FULL_ALL@@%; they disagree on whether a review is right in @@DIFF@@ of 5,000. On the phrases it is @@INT8_P@@ against @@FULL_P@@%. `python export.py out/distilbert-short-0 --check` counts this on the CPU.
 
 ## Training
 
-@@TRAINING@@
+All on one laptop with an RTX 3050 (4 GB), beside other work. Each training chose its best epoch and its scale of confidence on the 5,000 validation reviews.
+
+| | Runs | Epochs | Minutes a run |
+|---|---|---|---|
+| First network, `train.py` | 3 | up to 10 | 4 to 9 |
+| New network, `train_new.py network` | 3 | 5 | 6 |
+| DistilBERT, whole reviews | 1 | 2 | 19 |
+| DistilBERT, also single sentences | 1 | 2 | 33 |
+
+- **New network.** 4.2 million parameters: pieces of words, a two-way LSTM, the largest and the average value over the text. "Not" and punctuation stay, padding is hidden, a review is read up to 512 pieces.
+- **DistilBERT.** 67 million parameters, learning rate 3e-5, 16 reviews at a time. A longer review keeps its first quarter and its end.
+- **A training goes on after a stop.** The state is saved every few minutes. The last one was stopped by hand when the laptop ran short of memory, and went on from the save. A test checks on a small network that a stopped training ends with the same weights.
+- Every training: [compare/training.csv](compare/training.csv).
 
 ## The original network
 

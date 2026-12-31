@@ -143,7 +143,8 @@ progress::-moz-progress-bar { background: var(--action) }
 mark { color: inherit; background: none; border-radius: 3px; padding-block: 2px; cursor: help; text-decoration: underline solid 2px transparent; text-underline-offset: 4px; transition: background var(--fast) }
 mark.u1 { background: var(--up-1) } mark.u2 { background: var(--up-2) } mark.u3 { background: var(--up-3) }
 mark.d1 { background: var(--down-1) } mark.d2 { background: var(--down-2) } mark.d3 { background: var(--down-3) }
-mark.u2, mark.u3 { text-decoration-color: var(--up) } mark.d2, mark.d3 { text-decoration-style: wavy; text-decoration-thickness: 1.5px; text-decoration-color: var(--down) }
+mark[class^=u] { text-decoration-color: var(--up) } mark[class^=d] { text-decoration-style: wavy; text-decoration-thickness: 1.5px; text-decoration-color: var(--down) }
+mark.u1, mark.d1 { text-decoration-thickness: 1px }
 .waiting { color: var(--muted) }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); background: var(--subtle); border-radius: 0 0 5px 5px }
 .legend mark { color: var(--text); cursor: default; padding-inline: 3px }
@@ -243,4 +244,4 @@ footer::before { content: ""; display: block; border-top: 1px solid var(--border
   .scores td[data-name] { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important } }
-@media (forced-colors: active) { mark.u2, mark.u3 { text-decoration-color: CanvasText } mark.d2, mark.d3 { text-decoration-color: CanvasText } }
+@media (forced-colors: active) { mark[class^=u], mark[class^=d] { text-decoration-color: CanvasText } }
