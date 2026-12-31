@@ -92,16 +92,24 @@ export class WordPiece {
   }
 }
 
+/** Several texts of a similar length through DistilBERT at once. Returns the probability of a positive answer for each. */
+export async function positive(ort, session, inputs, temperature) {
+  const shape = [inputs.length, Math.max(...inputs.map(input => input.ids.length))], ids = new BigInt64Array(shape[0] * shape[1]), mask = ids.slice()
+  inputs.forEach((input, row) => input.ids.forEach((id, i) => { ids[row * shape[1] + i] = BigInt(id); mask[row * shape[1] + i] = 1n }))
+  const { logit } = await session.run({ ids: new ort.Tensor('int64', ids, shape), mask: new ort.Tensor('int64', mask, shape) })
+  return Array.from(logit.data, value => sigmoid(value / temperature))
+}
+
 /** Sentences with their places: up to . ! ? with the quotes that follow, or up to a line break. */
 export function sentences(text) {
   const found = []
   for (const m of text.matchAll(/[^\n]+/g)) {
     let start = 0
     const line = m[0]
-    // a full stop inside a number, a short form or before a small letter does not end a sentence
+    // a full stop inside a number, after a short form or before a small letter does not end a sentence
     for (const stop of line.matchAll(/[.!?…]+["'”’)\]]*(?=\s+["'“‘(\[]*[\p{Lu}\p{N}]|\s*$)/gu)) {
       const end = stop.index + stop[0].length
-      if (/(?:^|[\s(])(?:Mr|Mrs|Ms|Dr|St|vs|No|[A-Z])\.$/.test(line.slice(start, end)) && end < line.trimEnd().length) continue
+      if (/(?:^|[\s(])(?:Mr|Mrs|Ms|Dr|St|vs|[A-Z])\.$/.test(line.slice(start, end)) && end < line.trimEnd().length) continue
       found.push([m.index + start, m.index + end])
       start = end
     }
