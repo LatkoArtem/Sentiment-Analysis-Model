@@ -11,7 +11,7 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 <img src="assets/screens/review.webp" alt="@@ALT@@" width="100%">
 
-| **@@R@@%** | **@@P@@%** | **67 MB** |
+| **@@R@@%** | **@@P@@%** | **68 MB** |
 |---|---|---|
 | of 4,930 test reviews judged right. The first network of this project gets @@FIRST_R@@%, always saying "positive" gets 51.0% | of 112 phrases with a negation judged right. The first network gets @@FIRST_P@@%, guessing gets 50% | to download once. Until it arrives a linear model of 0.3 MB answers, 92.3% right |
 
@@ -22,7 +22,7 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 ## What you can do with it
 
-- Paste a review or choose an example. The answer, a mark for every sentence and the coloured words follow at once from a small linear model, then from DistilBERT when it has loaded (67 MB, kept by the browser).
+- Paste a review or choose an example. The answer, a mark for every sentence and the coloured words follow at once from a small linear model, then from DistilBERT when it has loaded (68 MB, kept by the browser).
 - Point at a word to see what the sentence would be without it.
 - Compare pairs such as "Two hours without a single dull moment" and "Two hours without a single laugh".
 - Open "Compare models" to see how four models answered the same text and all 112 phrases of the negation test.
@@ -38,19 +38,21 @@ The 5,000 reviews and the 112 phrases were [chosen and committed](results/README
 | First network, "not" removed, 3 runs @@ROW_FIRST@@ 40 MB |
 | Linear, words and pairs of words @@ROW_LINEAR@@ 0.3 MB |
 | New network from nothing, "not" kept, 3 runs @@ROW_NET@@ 17 MB |
-| **DistilBERT, in the browser** @@ROW_BERT@@ 67 MB |
+| **DistilBERT, in the browser** @@ROW_BERT@@ 68 MB |
 
 In brackets are 95% intervals. 70 of the 5,000 reviews repeat a training review and are not counted here. Several runs are averaged.
 
-**What keeping "not" gave.** Less than I had hoped. In the linear model, where nothing else changes, it moved the reviews from 92.1 to 92.4% of all 5,000 and the phrases from 49 to 56%. It learned the plain "not good": @@PLAIN_LIN@@ of 20 such phrases. On everything harder it stayed at a coin toss, @@REST_LIN@@ of @@REST@@, and so did the new network. A review has two hundred words, and most give the opinion away without any negation, so there is little to learn it from. DistilBERT had read a lot of English before it saw a review and gets @@REST_BERT@@ of those @@REST@@. The trials are in [results/README.md](results/README.md#what-keeping-not-gave).
+**What keeping "not" gave.** Less than I had hoped. In the linear model, where nothing else changes, it moved the reviews from 92.1 to 92.4% of all 5,000 and the phrases from 49 to 56%. It learned the plain "not good": @@PLAIN_LIN@@ of 20 such phrases. On everything harder it stayed at a coin toss, @@REST_LIN@@ of @@REST@@, and so did the new network. A review gives its opinion away in many other words, so the training rarely punishes a missed negation: this is my guess, not a measurement. DistilBERT had read a lot of English before it saw a review and gets @@REST_BERT@@ of those @@REST@@. The trials are in [results/README.md](results/README.md#what-keeping-not-gave).
 
 **Where DistilBERT is still wrong.** It gets @@DOUBLE@@ of 12 phrases with two negations, such as "There isn't a scene that doesn't work", and @@EXPECTED@@ of 20 where something was expected and something else came. I also read its 20 most confident mistakes on reviews: four are irony, and in ten the answer in the dataset contradicts the text. [All 20 in a table](results/README.md#where-distilbert-is-wrong).
+
+DistilBERT was trained twice, and the version in the page did not meet one rule I had set for it beforehand. [Why I took it all the same](results/README.md#distilbert-twice).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A["Review"]:::warm --> B["Pieces of words, not kept"]:::soft --> C["DistilBERT, 8 bits"]:::soft --> D["How sure it is"]:::cool
+  A["Review"]:::warm --> B["Pieces of words, negations kept"]:::soft --> C["DistilBERT, 8 bits"]:::soft --> D["How sure it is"]:::cool
   C --> E["Again without each word"]:::soft --> D ~~~ F[" "]:::gap ~~~ G[" "]:::gap
   classDef warm fill:#0C0F18,stroke:#FF4A1C,color:#F4F6FF
   classDef soft fill:#0C0F18,stroke:#FFB35C,color:#F4F6FF
@@ -69,7 +71,7 @@ The project began as a [notebook](SentimentClassificationModel.ipynb) that I ran
 
 ## Run it
 
-The page needs no build. The first command fetches the model and the runtime (82 MB):
+The page needs no build. The first command fetches the model and the runtime (83 MB):
 
 ```bash
 git clone https://github.com/LatkoArtem/Sentiment-Analysis-Model

@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from evaluation import reviews, save_answers
-from train_new import BASE, MAX_LEN, PAD, REVISION, DistilBert, encode, sigmoid, tokenizer
+from train_new import BASE, MAX_LEN, REVISION, DistilBert, encode, sigmoid, tokenizer
 
 OUT = Path('out/release')
 
@@ -29,7 +29,8 @@ def to_onnx(model, path, int8=True):
         return large.replace(path)
     quant_pre_process(large, ready, skip_symbolic_shape=True)
     # Seven bits of eight: with all eight some processors overflow and give other answers than the rest.
-    quantize_dynamic(ready, path, weight_type=QuantType.QInt8, reduce_range=True)
+    # A scale for every column of the weights: with one scale for a whole table the answers moved five times further.
+    quantize_dynamic(ready, path, weight_type=QuantType.QInt8, reduce_range=True, per_channel=True)
     large.unlink()
     ready.unlink()
 
@@ -44,18 +45,16 @@ class Onnx:
         self.tok = tokenizer()
 
     def logits(self, texts, progress=0):
-        return self.read(encode(texts, self.tok), progress=progress)
+        return self.read(encode(texts, self.tok), progress)
 
-    def read(self, items, size=8, progress=0):
-        order, out = np.argsort([len(x) for x in items], kind='stable'), np.empty(len(items))
-        for start in range(0, len(order), size):
-            part = order[start:start + size]
-            ids = np.full((len(part), max(len(items[i]) for i in part)), PAD, dtype=np.int64)
-            for row, i in zip(ids, part):
-                row[:len(items[i])] = items[i]
-            out[part] = self.session.run(None, {'ids': ids, 'mask': (ids != PAD).astype(np.int64)})[0].reshape(-1)
-            if progress and start % (size * progress) == 0:
-                print(f'{start}/{len(order)}', flush=True)
+    def read(self, items, progress=0):
+        """One text at a time, like the page: in a batch the texts share the scales of the 8-bit numbers and change each other's answers a little."""
+        out = np.empty(len(items))
+        for i, item in enumerate(items):
+            ids = np.asarray(item, dtype=np.int64)[None]
+            out[i] = self.session.run(None, {'ids': ids, 'mask': np.ones_like(ids)})[0].item()
+            if progress and i % progress == 0:
+                print(f'{i}/{len(items)}', flush=True)
         return out
 
 
@@ -80,7 +79,7 @@ def main():
     print(f'{path}: {path.stat().st_size / 1e6:.1f} MB')
     if args.check:
         onnx, t = Onnx(path), float(done['temperature'])
-        save_answers('distilbert-int8', lambda texts: sigmoid(onnx.logits(texts, progress=50) / t), reviews()[2])
+        save_answers('distilbert-int8', lambda texts: sigmoid(onnx.logits(texts, progress=500) / t), reviews()[2])
 
 
 if __name__ == '__main__':

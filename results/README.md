@@ -91,7 +91,17 @@ In ten of them the answer in the dataset contradicts the text, so the real share
 
 ## The file for the page
 
-The page gets the weights in 8 bits instead of 32: 67.3 MB instead of 267.9. On all 5,000 reviews the small file gets @@INT8_ALL@@% and the full model @@FULL_ALL@@%; they disagree on whether a review is right in @@DIFF@@ of 5,000. On the phrases it is @@INT8_P@@ against @@FULL_P@@%. `python export.py out/distilbert-short-0 --check` counts this on the CPU.
+The page gets the weights in 8 bits instead of 32: 67.6 MB instead of 267.9. On all 5,000 reviews the small file is right in @@INT8_ALL@@% and the full model in @@FULL_ALL@@%, and they take different sides on @@DIFF@@ reviews. On the phrases it is @@INT8_P@@ against @@FULL_P@@%. `python export.py out/distilbert-short-0 --check` counts this on the CPU, one text at a time like the page.
+
+This is the second small file. The first had one scale for a whole table of weights and lost 0.7 points on the reviews and 4.5 on the phrases of the test. That sent me to compare ways of packing, on 400 validation reviews and the 44 other phrases, not on the test:
+
+| | Size | How far the answer moved, log odds |
+|---|---|---|
+| One scale for a table | 67.3 MB | 0.97 |
+| **A scale for every column** | **67.6 MB** | **0.17** |
+| The same, word vectors in 32 bits | 139.1 MB | 0.16 |
+
+Source: [compare/quantization.csv](compare/quantization.csv).
 
 ## Training
 
