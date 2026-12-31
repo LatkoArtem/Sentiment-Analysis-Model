@@ -75,7 +75,7 @@ def main():
     to_onnx(model, path)
     shutil.copyfile(hf_hub_download(BASE, 'vocab.txt', revision=REVISION), OUT / 'vocab.txt')
     (OUT / 'distilbert.json').write_text(json.dumps({
-        'temperature': round(float(done['temperature']), 2), 'maxLength': MAX_LEN, 'seed': int(done['seed']), 'bytes': path.stat().st_size,
+        'temperature': round(float(done['temperature']), 2), 'maxLength': MAX_LEN, 'training': args.folder.name, 'bytes': path.stat().st_size,
         'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}, indent=1) + '\n', 'utf-8', newline='\n')
     print(f'{path}: {path.stat().st_size / 1e6:.1f} MB')
     if args.check:

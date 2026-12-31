@@ -170,8 +170,11 @@ def trainings(names):
     for name, path in ('linear', Path('demo/linear.json')), ('distilbert-int8', Path('out/release/distilbert-int8.onnx')):
         if path.exists() and name in names:
             rows.append({'name': name, 'mb': round(path.stat().st_size / 1e6, 1)})
+            if path.suffix == '.onnx':
+                rows[-1]['made_from'] = json.loads(path.with_name('distilbert.json').read_text('utf-8'))['training']
     new = pd.DataFrame(rows)
     table = pd.concat([old[~old['name'].isin(new['name'])], new]).sort_values('name')
+    table = table.astype({c: 'Int64' for c in ('seed', 'epochs', 'best_epoch') if c in table})
     table.to_csv(saved, index=False, lineterminator='\n')
     return table.set_index('name')
 
