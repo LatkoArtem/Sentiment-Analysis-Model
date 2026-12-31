@@ -101,7 +101,7 @@ summary:focus-visible { outline-offset: -2px }
 /* answer */
 #verdict { padding: 18px 20px 20px }
 .said { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
-.state { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding-inline: 12px 14px; border-radius: 17px; font-weight: 600; color: #fff; background: var(--control) }
+.state { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding-inline: 12px 14px; border-radius: 17px; font-weight: 600; color: #fff; background: #59636e }
 .state svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round }
 .state.up { background: #1f883d } .state.down { background: #cf222e } .state.even { background: #59636e }
 .sure { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums }
@@ -153,6 +153,7 @@ th { font-size: 13px; font-weight: 500; color: var(--muted); text-align: left; p
 td { padding: 9px 12px; border-top: 1px solid var(--hairline); vertical-align: middle }
 th:first-child, td:first-child { padding-left: 16px } th:last-child, td:last-child { padding-right: 16px }
 .num { text-align: right; white-space: nowrap }
+#moved .wide { width: 150px }
 #moved .what { overflow-wrap: anywhere }
 #moved .no { display: inline-block; width: 20px; padding: 0; text-align: left; line-height: inherit }
 .shift { position: relative; display: block; width: 100%; min-width: 72px; height: 10px; background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat }
