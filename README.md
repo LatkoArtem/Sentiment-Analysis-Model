@@ -48,7 +48,7 @@ In brackets are 95% intervals. 70 of the 5,000 reviews repeat a training review 
 
 **Where DistilBERT is still wrong.** It gets 6 of 12 phrases with two negations, such as "There isn't a scene that doesn't work", and 11 of 20 where something was expected and something else came. I also read its 20 most confident mistakes on reviews: four are irony, and in eight the answer in the dataset contradicts the text. [All 20 in a table](results/README.md#where-distilbert-is-wrong).
 
-DistilBERT was trained twice, and the version in the page did not meet one rule I had set for it beforehand. [Why I took it all the same](results/README.md#distilbert-twice).
+**The 76.8% may be a little too high.** DistilBERT was trained twice. I planned the second training after I had seen how the first one did on these phrases (72.3%), so for the version in the page they are no longer a test it had no part in. It also did not meet one rule I had set for it beforehand. [Why I took it all the same](results/README.md#distilbert-twice). The 5,000 reviews were not used for this choice.
 
 ## How it works
 
