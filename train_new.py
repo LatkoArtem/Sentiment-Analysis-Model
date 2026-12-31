@@ -2,9 +2,10 @@
 
     python train_new.py network --seed 0        an LSTM trained from nothing, 4 million parameters
     python train_new.py distilbert --seed 0     distilbert-base-uncased, 67 million parameters
+    python train_new.py network --drop-negations    the same network with "not", "no", "nor" and "n't" taken out of every text
     python train_new.py distilbert --try 200    200 steps on a few reviews to see the speed and the memory
 
-Both read the same pieces of words: nothing is removed, "not" and the full stops stay. The state is saved every few minutes
+Both read the same pieces of words: nothing is removed, "not" and the punctuation stay. The state is saved every few minutes
 to out/<model>-<seed>/, and the same command goes on from there. The answers on the test go to out/answers/.
 """
 import argparse
@@ -14,6 +15,7 @@ import time
 from pathlib import Path
 
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
+os.environ.setdefault('USE_HUB_KERNELS', '0')      # transformers would otherwise download compiled code from the Hub
 
 import numpy as np
 import pandas as pd
@@ -27,7 +29,8 @@ BASE = 'distilbert/distilbert-base-uncased'
 REVISION = '12040accade4e8a0f71eabdb258fecc2e7e948be'
 MAX_LEN = 512
 PAD, CLS, SEP = 0, 101, 102
-SETTINGS = {'network': dict(epochs=6, batch=32, lr=2e-3, decay=1e-2, warmup=.2),
+NEGATIONS = re.compile(r"\b(?:not|no|nor)\b|n['’]t\b", re.IGNORECASE)
+SETTINGS = {'network': dict(epochs=5, batch=64, lr=2e-3, decay=1e-2, warmup=.05),
             'distilbert': dict(epochs=2, batch=16, lr=3e-5, decay=1e-2, warmup=.1)}
 
 
@@ -40,16 +43,18 @@ def tokenizer():
     return tok
 
 
-def encode(texts, tok, max_len=MAX_LEN):
+def encode(texts, tok, max_len=MAX_LEN, drop=False):
     """Numbers of the pieces of words. A line break becomes a space. A review that is too long keeps its first quarter
     and its end, where the verdict usually is, and loses the middle."""
     out = []
-    for text in texts:
-        ids = tok.encode(re.sub(r'<[^>]*>', ' ', text), add_special_tokens=False).ids
-        if len(ids) > max_len - 2:
-            head = max_len // 4
-            ids = ids[:head] + ids[len(ids) - (max_len - 2 - head):]
-        out.append(np.array([CLS, *ids, SEP], dtype=np.int32))
+    for start in range(0, len(texts), 1000):
+        part = [re.sub(r'<[^>]*>', ' ', NEGATIONS.sub('', text) if drop else text) for text in list(texts[start:start + 1000])]
+        for found in tok.encode_batch(part, add_special_tokens=False):
+            ids = found.ids
+            if len(ids) > max_len - 2:
+                head = max_len // 4
+                ids = ids[:head] + ids[len(ids) - (max_len - 2 - head):]
+            out.append(np.array([CLS, *ids, SEP], dtype=np.int32))
     return out
 
 
@@ -74,10 +79,11 @@ class Network(nn.Module):
 
 
 class DistilBert(nn.Module):
-    def __init__(self):
+    def __init__(self, config=None):
         super().__init__()
         from transformers import DistilBertForSequenceClassification
-        self.bert = DistilBertForSequenceClassification.from_pretrained(BASE, revision=REVISION, num_labels=1)
+        self.bert = DistilBertForSequenceClassification(config) if config else \
+            DistilBertForSequenceClassification.from_pretrained(BASE, revision=REVISION, num_labels=1)
 
     def forward(self, ids, mask):
         return self.bert(input_ids=ids, attention_mask=mask).logits.squeeze(1)
@@ -134,13 +140,14 @@ def main():
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--epochs', type=int)
     p.add_argument('--max-len', type=int, default=MAX_LEN)
+    p.add_argument('--drop-negations', action='store_true')
     p.add_argument('--save-minutes', type=float, default=5)
     p.add_argument('--try', type=int, dest='steps', help='stop after so many steps, test nothing')
     p.add_argument('--name', help='folder in out/, <model>-<seed> without this option')
     args = p.parse_args()
     s = SETTINGS[args.model] | ({'epochs': args.epochs} if args.epochs else {})
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
-    name = args.name or f'{args.model}-{args.seed}'
+    name = args.name or f'{args.model}{"-dropped" if args.drop_negations else ""}-{args.seed}'
     out = Path('out') / name
     out.mkdir(parents=True, exist_ok=True)
     if (out / 'done.csv').exists():
@@ -150,7 +157,7 @@ def main():
     if args.steps:
         train, val = train[:args.steps * s['batch']], val[:320]
     tok, dev = tokenizer(), phrases('_dev')
-    x_train, x_val, x_dev = (encode(t['text'], tok, args.max_len) for t in (train, val, dev))
+    x_train, x_val, x_dev = (encode(t['text'], tok, args.max_len, args.drop_negations) for t in (train, val, dev))
     y_train = torch.tensor(train['positive'].to_numpy(), dtype=torch.float)
     lengths = np.array([len(x) for x in x_train])
     print(f'{len(x_train):,} reviews, {lengths.mean():.0f} pieces on average, {(lengths == args.max_len).mean():.1%} shortened', flush=True)
@@ -198,7 +205,7 @@ def main():
             optimizer.zero_grad(set_to_none=True)
             scheduler.step()
             loss_sum += loss.item()
-            if (step + 1) % 100 == 0:
+            if (step + 1) % (20 if args.steps else 100) == 0:
                 now = time.time()
                 spent, last = spent + now - last, now
                 gb = torch.cuda.max_memory_reserved() / 2 ** 30 if device == 'cuda' else 0
@@ -225,8 +232,8 @@ def main():
 
     model.load_state_dict(torch.load(out / 'model.pt', map_location=device))
     t = history[best]['temperature']
-    save_answers(name, lambda texts: sigmoid(logits_of(model, encode(texts, tok, args.max_len), device) / t), test)
-    pd.DataFrame([{'model': args.model, 'seed': args.seed, 'max_len': args.max_len, **s, 'best_epoch': best + 1, **history[best], 'minutes': spent / 60}]
+    save_answers(name, lambda texts: sigmoid(logits_of(model, encode(texts, tok, args.max_len, args.drop_negations), device) / t), test)
+    pd.DataFrame([{'model': name.rsplit('-', 1)[0], 'seed': args.seed, 'max_len': args.max_len, **s, 'best_epoch': best + 1, **history[best], 'minutes': spent / 60}]
                  ).round(4).to_csv(out / 'done.csv', index=False)
     state.unlink()
     if device == 'cuda':

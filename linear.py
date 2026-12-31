@@ -26,7 +26,7 @@ FEATURES, ALPHA = 20_000, 30
 
 
 def words_of(text):
-    return WORD.findall(re.sub(r'<[^>]*>', ' ', text).lower().replace('’', "'").replace('‘', "'"))
+    return WORD.findall(re.sub(r'<[^>]*>', ' ', text).replace('İ', 'i').lower().replace('’', "'").replace('‘', "'"))
 
 
 def counter(texts, pairs=True, without=()):

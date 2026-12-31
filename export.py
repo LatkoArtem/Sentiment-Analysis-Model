@@ -43,8 +43,10 @@ class Onnx:
         self.session = ort.InferenceSession(str(path), options, providers=['CPUExecutionProvider'])
         self.tok = tokenizer()
 
-    def logits(self, texts, size=8, progress=0):
-        items = encode(texts, self.tok)
+    def logits(self, texts, progress=0):
+        return self.read(encode(texts, self.tok), progress=progress)
+
+    def read(self, items, size=8, progress=0):
         order, out = np.argsort([len(x) for x in items], kind='stable'), np.empty(len(items))
         for start in range(0, len(order), size):
             part = order[start:start + size]
