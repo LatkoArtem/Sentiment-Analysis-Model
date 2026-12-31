@@ -8,3 +8,7 @@ __pycache__/
 /out*/
 *.pt
 IMDB_dataset.csv
+
+# The large files of the page. demo_files.py fetches them.
+/demo/model/
+/demo/vendor/

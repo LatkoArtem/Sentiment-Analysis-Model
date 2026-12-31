@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this film review positive?</title>
+<meta name="description" content="Paste a film review in English. The model reads it sentence by sentence and marks the words that moved its answer. Everything runs in your browser.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151b23" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Is this film review positive?">
+<meta property="og:description" content="A review read sentence by sentence, with the words that moved the answer. Four models compared on the same test.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/noto-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="linear.json" as="fetch" crossorigin>
+<link rel="preload" href="examples.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="models.js">
+<link rel="modulepreload" href="text.js">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <p class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6M6 4v6M15 17h6M3 20 21 4"/></svg>
+      <span data-t="name">Review tone</span>
+    </p>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="uk" lang="uk" title="Українська" aria-pressed="false">УК</button>
+    </div>
+    <a class="code" href="https://github.com/LatkoArtem/Sentiment-Analysis-Model" data-t="code">Code on GitHub</a>
+  </div>
+  <div class="tabs" role="tablist" data-label="tabs">
+    <button type="button" role="tab" id="tab-review" aria-controls="review" aria-selected="true" data-t="tabReview">Review</button>
+    <button type="button" role="tab" id="tab-compare" aria-controls="compare" aria-selected="false" tabindex="-1" data-t="tabCompare">Compare models</button>
+  </div>
+</header>
+
+<main class="starting">
+  <section id="review" role="tabpanel" aria-labelledby="tab-review">
+    <div class="write">
+      <h1 data-t="question">Is this film review positive?</h1>
+      <p class="lead" data-t="lead">Paste a review in English. Every sentence gets its own mark, and the words that moved it are coloured. The text stays in your browser.</p>
+
+      <div class="box editor">
+        <div class="box-head">
+          <label for="text" data-t="label">Review</label>
+          <button type="button" class="quiet" id="clear" data-t="clear">Clear</button>
+        </div>
+        <textarea id="text" rows="8" maxlength="12000" spellcheck="false" lang="en" autocomplete="off" aria-describedby="count"></textarea>
+        <p class="box-foot" id="count"></p>
+      </div>
+
+      <details class="box examples">
+        <summary data-t="examples">Examples</summary>
+        <div id="examples"></div>
+      </details>
+    </div>
+
+    <div class="answer">
+      <section class="box verdict" aria-labelledby="verdict-title">
+        <h2 id="verdict-title" class="hidden" data-t="verdict">Answer</h2>
+        <div id="verdict"></div>
+        <div id="loading"></div>
+      </section>
+      <section class="box" id="lines-box" aria-labelledby="lines-title">
+        <div class="box-head"><h2 id="lines-title" data-t="lines">Sentence by sentence</h2><p id="progress" role="status"></p></div>
+        <ol id="lines"></ol>
+        <div class="legend" id="legend"></div>
+      </section>
+      <section class="box" id="moved-box" aria-labelledby="moved-title">
+        <div class="box-head"><h2 id="moved-title"></h2></div>
+        <div id="moved"></div>
+      </section>
+      <details class="box how">
+        <summary data-t="how">How the marks are worked out</summary>
+        <div id="how"></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden></section>
+</main>
+
+<footer id="about"></footer>
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p class="noscript">This page needs JavaScript: the models run in your browser. The code and the results are on <a href="https://github.com/LatkoArtem/Sentiment-Analysis-Model">GitHub</a>.</p></noscript>
+</body>
+</html>

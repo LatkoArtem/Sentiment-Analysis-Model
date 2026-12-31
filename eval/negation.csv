@@ -1,0 +1,113 @@
+pair,kind,positive,text
+1,not,1,A good film.
+1,not,0,Not a good film.
+2,not,1,The acting is convincing.
+2,not,0,The acting is not convincing.
+3,not,1,I would recommend it to anyone.
+3,not,0,I would not recommend it to anyone.
+4,not,1,I enjoyed this film.
+4,not,0,I didn't enjoy this film.
+5,not,1,The jokes are funny.
+5,not,0,The jokes aren't funny.
+6,not,1,It is worth your time.
+6,not,0,It isn't worth your time.
+7,not,1,The story makes sense.
+7,not,0,The story makes no sense.
+8,not,1,The ending works.
+8,not,0,The ending doesn't work.
+9,not,1,I cared about these people.
+9,not,0,I never cared about these people.
+10,not,1,The two leads have chemistry.
+10,not,0,The two leads have no chemistry.
+11,not bad,1,Not a bad film at all.
+11,not bad,0,A bad film.
+12,not bad,1,It was never boring.
+12,not bad,0,It was boring.
+13,not bad,1,The plot is never predictable.
+13,not bad,0,The plot is predictable.
+14,not bad,1,I was not disappointed.
+14,not bad,0,I was disappointed.
+15,not bad,1,The two hours don't drag.
+15,not bad,0,The two hours drag.
+16,not bad,1,You won't regret watching it.
+16,not bad,0,You will regret watching it.
+17,not bad,1,It is not a waste of time.
+17,not bad,0,It is a waste of time.
+18,not bad,1,The dialogue doesn't feel fake for a second.
+18,not bad,0,The dialogue feels fake.
+19,not bad,1,There is nothing wrong with this picture.
+19,not bad,0,There is something wrong with this picture.
+20,not bad,1,The effects don't look cheap.
+20,not bad,0,The effects look cheap.
+21,double,1,I can't say I didn't like it.
+21,double,0,I can't say I liked it.
+22,double,1,There isn't a scene that doesn't work.
+22,double,0,There isn't a scene that works.
+23,double,1,No one could call this film stupid.
+23,double,0,No one could call this film clever.
+24,double,1,It is not without charm.
+24,double,0,It is without charm.
+25,double,1,It never fails to amuse.
+25,double,0,It never fails to bore.
+26,double,1,You can't help but love it.
+26,double,0,You can't help but hate it.
+27,hardly,1,It is hardly dull.
+27,hardly,0,It is hardly exciting.
+28,hardly,1,The plot holds together.
+28,hardly,0,The plot barely holds together.
+29,hardly,1,The result is far from dull.
+29,hardly,0,The result is far from funny.
+30,hardly,1,The ending is anything but lazy.
+30,hardly,0,The ending is anything but satisfying.
+31,hardly,1,There is a lot to like here.
+31,hardly,0,There is little to like here.
+32,hardly,1,I could hardly look away.
+32,hardly,0,I could hardly stay awake.
+33,hardly,1,It rarely puts a foot wrong.
+33,hardly,0,It rarely rises above average.
+34,without,1,Two hours without a single dull moment.
+34,without,0,Two hours without a single laugh.
+35,without,1,"No filler, no cheap tricks, no wasted scene."
+35,without,0,"No tension, no ideas, no ending."
+36,without,1,It never lacks heart.
+36,without,0,It lacks heart.
+37,without,1,There is no reason to miss it.
+37,without,0,There is no reason to see it.
+38,without,1,Nothing about it is forgettable.
+38,without,0,Nothing about it is memorable.
+39,without,1,It does not fail to surprise.
+39,without,0,It fails to surprise.
+40,without,1,None of the songs are bad.
+40,without,0,None of the songs are any good.
+41,expected,1,I expected to hate it but stayed until the last credit.
+41,expected,0,I expected to love it but walked out after an hour.
+42,expected,1,The trailer promised a nap and the film is a thriller.
+42,expected,0,The trailer promised a thriller and the film is a nap.
+43,expected,1,Everyone told me it was terrible. It is not.
+43,expected,0,Everyone told me it was brilliant. It is not.
+44,expected,1,I wanted to dislike it and could not.
+44,expected,0,I wanted to like it and could not.
+45,expected,1,"With this budget it should have been a mess, yet it holds together."
+45,expected,0,With this cast it should have been great.
+46,expected,1,Critics hated it. I can't see why.
+46,expected,0,Critics loved it. I can't see why.
+47,expected,1,"It looked awful from the poster, but it wasn't."
+47,expected,0,"It looked fun from the poster, but it wasn't."
+48,expected,1,"The book is dreadful, the film is not."
+48,expected,0,"The book is wonderful, the film is not."
+49,expected,1,"At first I was bored, by the end I was not."
+49,expected,0,"At first I was charmed, by the end I was not."
+50,expected,1,It really is as good as people say.
+50,expected,0,If only it were as good as people say.
+51,same side,1,"It is not only funny, it is also moving."
+51,same side,0,"It is not only dull, it is also far too long."
+52,same side,1,I could not believe how good it was.
+52,same side,0,I could not believe how bad it was.
+53,same side,1,I have never seen anything this beautiful.
+53,same side,0,I have never seen anything this lazy.
+54,same side,1,Don't miss it.
+54,same side,0,Don't watch it.
+55,same side,1,It couldn't get any better.
+55,same side,0,It couldn't get any worse.
+56,same side,1,Not even the noisy people behind me could spoil it.
+56,same side,0,Not even the music can save it.

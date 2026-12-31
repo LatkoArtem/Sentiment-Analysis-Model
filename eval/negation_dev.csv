@@ -1,0 +1,45 @@
+pair,kind,positive,text
+1,not,1,The pacing is good.
+1,not,0,The pacing is not good.
+2,not,1,I laughed.
+2,not,0,I didn't laugh once.
+3,not,1,The villain is scary.
+3,not,0,The villain isn't scary.
+4,not,1,I would watch it again.
+4,not,0,I wouldn't watch it again.
+5,not bad,1,The acting is not bad.
+5,not bad,0,The acting is bad.
+6,not bad,1,It never gets tedious.
+6,not bad,0,It gets tedious.
+7,not bad,1,The songs aren't annoying at all.
+7,not bad,0,The songs are annoying.
+8,double,1,I can't recommend it enough.
+8,double,0,I can't recommend it.
+9,double,1,There is no way not to enjoy this.
+9,double,0,There is no way to enjoy this.
+10,hardly,1,The hero is hardly a cliche.
+10,hardly,0,The hero is hardly likeable.
+11,hardly,1,The script is far from stupid.
+11,hardly,0,The script is far from clever.
+12,without,1,A comedy without a bad joke.
+12,without,0,A comedy without a laugh.
+13,without,1,It has no weak scenes.
+13,without,0,It has no soul.
+14,without,1,Nothing feels out of place.
+14,without,0,Nothing works.
+15,expected,1,I was dreading it and left smiling.
+15,expected,0,I was looking forward to it and left annoyed.
+16,expected,1,Reviews called it a disaster. It isn't.
+16,expected,0,Reviews called it a classic. It isn't.
+17,expected,1,"It should have been a disaster, but it isn't."
+17,expected,0,"It should have been fun, but it isn't."
+18,expected,1,"I was ready to walk out, and never did."
+18,expected,0,"I was ready to cheer, and never did."
+19,same side,1,"It's not just clever, it's warm."
+19,same side,0,"It's not just slow, it's pointless."
+20,same side,1,I've never been so thrilled.
+20,same side,0,I've never been so bored.
+21,same side,1,Don't hesitate.
+21,same side,0,Don't bother.
+22,same side,1,You can't get much better than this.
+22,same side,0,You can't get much worse than this.

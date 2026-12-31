@@ -1,0 +1,5 @@
+file,mb,logit_moved_reviews,logit_moved_phrases,validation_400,other_phrases_44
+32 bits,267.9,0,0,0.9500,0.795
+8 bits with one scale for a table,67.3,0.974,0.810,0.9425,0.727
+8 bits with a scale for every column,67.6,0.173,0.198,0.9575,0.773
+8 bits with a scale for every column and the word vectors in 32 bits,139.1,0.163,0.230,0.9550,0.750
