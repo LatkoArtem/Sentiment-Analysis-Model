@@ -88,7 +88,7 @@ To train the models, use Python 3.12. The reviews download without an account:
 python -m venv .venv
 source .venv/bin/activate      # Windows: source .venv/Scripts/activate
 pip install -r requirements.txt -r requirements-new.txt
-python linear.py                                  # the linear model, writes demo/linear.json, a few minutes
+python linear.py                                  # the linear model, writes demo/linear.json, about a minute
 python train_new.py network                       # the new network
 python train_new.py distilbert --short            # DistilBERT, half an hour on an RTX 3050 laptop GPU
 python export.py out/distilbert-short-0 --check   # the 8-bit file for the page and its score
