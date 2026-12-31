@@ -3,6 +3,7 @@
     python train_new.py network --seed 0        an LSTM trained from nothing, 4 million parameters
     python train_new.py distilbert --seed 0     distilbert-base-uncased, 67 million parameters
     python train_new.py network --drop-negations    the same network with "not", "no", "nor" and "n't" taken out of every text
+    python train_new.py distilbert --short     also one to three sentences from every review, with the answer of the review
     python train_new.py distilbert --try 200    200 steps on a few reviews to see the speed and the memory
 
 Both read the same pieces of words: nothing is removed, "not" and the punctuation stay. The state is saved every few minutes
@@ -56,6 +57,18 @@ def encode(texts, tok, max_len=MAX_LEN, drop=False):
                 ids = ids[:head] + ids[len(ids) - (max_len - 2 - head):]
             out.append(np.array([CLS, *ids, SEP], dtype=np.int32))
     return out
+
+
+STOPS = [999, 1012, 1029]      # ! . ?
+
+
+def short(item, rng):
+    """One to three sentences in a row from a review. The page reads single sentences, and whole reviews never look like that."""
+    ends = np.flatnonzero(np.isin(item[:-1], STOPS)) + 1
+    starts = np.r_[1, ends]
+    first = rng.integers(len(starts))
+    end = np.r_[ends, len(item) - 1][min(first + rng.integers(3), len(ends))]
+    return np.r_[CLS, item[starts[first]:end], SEP].astype(np.int32) if end - starts[first] > 2 else np.r_[CLS, item[1:-1][-40:], SEP].astype(np.int32)
 
 
 class Network(nn.Module):
@@ -146,13 +159,14 @@ def main():
     p.add_argument('--epochs', type=int)
     p.add_argument('--max-len', type=int, default=MAX_LEN)
     p.add_argument('--drop-negations', action='store_true')
+    p.add_argument('--short', action='store_true')
     p.add_argument('--save-minutes', type=float, default=5)
     p.add_argument('--try', type=int, dest='steps', help='stop after so many steps, test nothing')
     p.add_argument('--name', help='folder in out/, <model>-<seed> without this option')
     args = p.parse_args()
     s = SETTINGS[args.model] | ({'epochs': args.epochs} if args.epochs else {})
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
-    name = args.name or f'{args.model}{"-dropped" if args.drop_negations else ""}-{args.seed}'
+    name = args.name or f'{args.model}{"-dropped" if args.drop_negations else ""}{"-short" if args.short else ""}-{args.seed}'
     out = Path('out') / name
     out.mkdir(parents=True, exist_ok=True)
     if (out / 'done.csv').exists():
@@ -172,7 +186,7 @@ def main():
     plain = [w for n, w in model.named_parameters() if w.ndim < 2]
     decayed = [w for n, w in model.named_parameters() if w.ndim >= 2]
     optimizer = torch.optim.AdamW([{'params': decayed, 'weight_decay': s['decay']}, {'params': plain, 'weight_decay': 0}], lr=s['lr'])
-    steps = -(-len(x_train) // s['batch'])
+    steps = -(-len(x_train) // s['batch']) + (-(-len(x_train) // (4 * s['batch'])) if args.short else 0)
     total, warm = steps * s['epochs'], int(steps * s['epochs'] * s['warmup'])
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda i: min((i + 1) / max(1, warm), (total - i) / max(1, total - warm)))
     scaler = torch.amp.GradScaler(device, enabled=device == 'cuda')
@@ -195,13 +209,19 @@ def main():
 
     last = saved_at = time.time()
     for epoch in range(at[0], s['epochs']):
-        order, loss_sum = batches(lengths, s['batch'], [args.seed, epoch]), 0.
+        items, order, loss_sum = x_train, batches(lengths, s['batch'], [args.seed, epoch]), 0.
+        if args.short:      # they are cheap to read, so four times as many fit into a batch
+            rng = np.random.default_rng([args.seed, epoch, 1])
+            parts = [short(x, rng) for x in x_train]
+            items = x_train + parts
+            order += [part + len(x_train) for part in batches(np.array([len(x) for x in parts]), 4 * s['batch'], [args.seed, epoch, 2])]
+            order = [order[i] for i in rng.permutation(len(order))]
         first = at[1] if epoch == at[0] else 0
         model.train()
         for step in range(first, steps):
             part = order[step]
             with torch.autocast('cuda', torch.float16, enabled=device == 'cuda'):
-                loss = nn.functional.binary_cross_entropy_with_logits(model(*collate([x_train[i] for i in part], device)), y_train[part].to(device))
+                loss = nn.functional.binary_cross_entropy_with_logits(model(*collate([items[i] for i in part], device)), y_train[part % len(x_train)].to(device))
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             nn.utils.clip_grad_norm_(model.parameters(), 1.)

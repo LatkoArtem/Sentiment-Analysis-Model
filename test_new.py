@@ -55,6 +55,15 @@ class Preparation(unittest.TestCase):
         self.assertEqual(sorted(np.concatenate(order)), list(range(1003)))
         self.assertTrue(all((a == b).all() for a, b in zip(order, train_new.batches(lengths, 16, [0, 1]))))
 
+    def test_short_parts_are_whole_sentences(self):
+        item = np.array([101, 7, 8, 9, 1012, 10, 11, 12, 13, 999, 14, 15, 16, 1029, 17, 18, 19, 102])
+        rng, seen = np.random.default_rng(0), set()
+        for _ in range(300):
+            seen.add(tuple(train_new.short(item, rng).tolist()[1:-1]))
+        a, b, c, d = (7, 8, 9, 1012), (10, 11, 12, 13, 999), (14, 15, 16, 1029), (17, 18, 19)
+        self.assertEqual(seen, {a, b, c, d, a + b, b + c, c + d, a + b + c, b + c + d})
+        self.assertEqual(train_new.short(np.array([101, 7, 8, 102]), rng).tolist(), [101, 7, 8, 102])
+
     def test_temperature(self):
         r = np.random.default_rng(0)
         logits = r.normal(0, 2, 20_000)
@@ -93,7 +102,7 @@ class Interrupted(unittest.TestCase):
         answers = {}
         with mock.patch.multiple(train_new, reviews=lambda: parts, tokenizer=OneNumberPerWord, collate=collate, phrases=lambda part: made_up(8, 4),
                                  save_answers=lambda name, predict, test: answers.update({name: predict(test['text'])}), SETTINGS={'network': dict(epochs=2, batch=16, lr=3e-3, decay=.01, warmup=.1)}), \
-                mock.patch('torch.cuda.is_available', return_value=False), mock.patch('sys.argv', ['train_new.py', 'network', '--save-minutes', '0']), contextlib.redirect_stdout(io.StringIO()) as said:
+                mock.patch('torch.cuda.is_available', return_value=False), mock.patch('sys.argv', ['train_new.py', 'network', '--save-minutes', '0', '--short', '--name', 'network-0']), contextlib.redirect_stdout(io.StringIO()) as said:
             os.chdir(folder)
             try:
                 train_new.main()
@@ -108,7 +117,7 @@ class Interrupted(unittest.TestCase):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as whole, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as broken:
             weights, epochs, answers, _ = self.train(whole)
             self.assertIsNone(self.train(broken, stop_after=7))       # in the first epoch
-            self.assertIsNone(self.train(broken, stop_after=9))       # in the second
+            self.assertIsNone(self.train(broken, stop_after=12))       # in the second
             again, epochs2, answers2, said = self.train(broken)
         self.assertIn('Going on from epoch 2', said)
         for name in weights:
