@@ -5,146 +5,86 @@
 </picture>
 </p>
 
-Reads a film review in English and says whether it is positive or negative. It is a small neural network, an LSTM with attention, written in PyTorch and trained on 40,000 IMDB reviews. You can train it yourself and try it on your own text.
+Reads a film review in English and says whether it is positive or negative, sentence by sentence, and marks the words that moved the answer. The models were trained here on 40,000 IMDB reviews and run in your browser, without a server.
 
-I wrote it as a [notebook](SentimentClassificationModel.ipynb) and ran it on Kaggle. The scripts `train.py` and `predict.py` repeat that notebook, so that you can train the network with one command and compare it with a simpler model.
+**[Open the live demo](https://latkoartem.github.io/Sentiment-Analysis-Model/)**, in English or Ukrainian.
 
-| **87.4%** | **83.3 to 87.1%** | **90.1%** |
-|---|---|---|
-| of 5,000 other reviews judged right by the network in the notebook, guessing gives about 50% | the same network trained by `train.py`, three runs with different random seeds | a simple linear model on the same 5,000 reviews |
+<img src="assets/screens/review.webp" alt="@@ALT@@" width="100%">
 
-The first number is printed in the notebook, and [results/notebook.csv](results/notebook.csv) lists it with its cell. The other two come from `train.py`, and you can repeat them: [results/runs.csv](results/runs.csv) and [results/run.txt](results/run.txt).
-
-**A simple linear model does better than this network.** It counts the words that occur in at least two training reviews, gives rare words more weight and fits a logistic regression. Nothing was tuned. None of the runs here reached its 90.1%.
+@@NUMBERS@@
 
 <img src="assets/divider.webp" alt="" width="100%">
 
-## What it answers
+## What you can do with it
 
-```text
-$ python predict.py "I expected a masterpiece and got two hours of nothing." \
-    "A good film." "Not a good film."
+- Paste a review or choose an example. The answer, a mark for every sentence and the coloured words follow at once from a small linear model, then from DistilBERT when it has loaded (67 MB, kept by the browser).
+- Point at a word to see what the sentence would be without it.
+- Compare pairs such as "Two hours without a single dull moment" and "Two hours without a single laugh".
+- Open "Compare models" to see how four models answered the same text and all 112 phrases of the negation test.
 
-I expected a masterpiece and got two hours of nothing.
-  negative, probability of positive 0.0778
-  words it read: expected masterpiece got two hours nothing
-A good film.
-  positive, probability of positive 0.7224
-  words it read: good film
-Not a good film.
-  positive, probability of positive 0.7224
-  words it read: good film
-```
+The text you paste stays in the browser. The models know only English and only film reviews; for another language the page says that the answer means nothing.
 
-These sentences are made up, the model is the one `python train.py` gives. Output: [results/predict.txt](results/predict.txt).
-
-The last answer is wrong. The word "not" is removed before the network sees the text, so both sentences look the same to it. This part is kept as it was in the notebook.
+@@COMPARE@@
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A["Review"]:::warm --> B["Words"]:::soft --> C["256 numbers"]:::soft --> D["LSTM and attention"]:::soft --> E["Probability"]:::cool ~~~ F[" "]:::gap ~~~ G[" "]:::gap
+  A["Review"]:::warm --> B["Pieces of words, not kept"]:::soft --> C["DistilBERT, 8 bits"]:::soft --> D["How sure it is"]:::cool
+  C --> E["Again without each word"]:::soft --> D ~~~ F[" "]:::gap ~~~ G[" "]:::gap
   classDef warm fill:#0C0F18,stroke:#FF4A1C,color:#F4F6FF
   classDef soft fill:#0C0F18,stroke:#FFB35C,color:#F4F6FF
   classDef cool fill:#0C0F18,stroke:#2F6BFF,color:#F4F6FF
   classDef gap fill:none,stroke:none
 ```
 
-1. **Words.** The text becomes lower case. Tags, punctuation and common words such as "the" are removed.
-2. **Numbers.** Every word that occurs at least twice in the training reviews has a number: 73,778 words and four special tokens for padding, an unknown word, the start and the end. A review is cut or padded to 256 numbers.
-3. **LSTM.** This network reads the words in order and keeps a memory of what it has read. Here it has two layers and reads in both directions.
-4. **Attention.** It gives every position a weight and adds the positions up, so the answer is built from the whole text and not only from its end.
-5. **Probability.** One last layer turns the sum into the probability that the review is positive.
+- **DistilBERT** is a small language model that had read books and Wikipedia before. [train_new.py](train_new.py) trained all of its 67 million parameters further on the reviews, twice through. A review longer than 512 pieces of words keeps its first quarter and its end.
+- **The colours are measured, not guessed.** The page takes a word out, reads its sentence again and compares the two answers. This is called occlusion. For the linear model the colour is the exact weight of the word.
+- **How sure it is.** One number, chosen on 5,000 validation reviews, brings the percentages in line with how often the model is right. @@CALIBRATION@@
+- **The same answers everywhere.** [demo/models.js](demo/models.js) prepares the text and runs the linear model without libraries. Tests compare it with Python word by word, and the 8-bit file with PyTorch.
 
-The network has 9,651,457 parameters. 98% of them are the vectors of single words.
+## The original network
 
-## Accuracy was still rising after ten epochs
-
-<img src="assets/val-accuracy.webp" alt="Validation accuracy by epoch in the notebook: 80.5, 82.6, 84.4, 85.6, 86.2, 86.6, 87.3 and 87.4 per cent for epochs 3 to 10" width="100%">
-
-The run in the notebook, accuracy on 5,000 validation reviews, %, epochs 3 to 10. An epoch is one pass over the training reviews. The first two gave 71.3 and 77.3. Source: [results/notebook_epochs.csv](results/notebook_epochs.csv), printed by cell In [22].
-
-The notebook trains for ten epochs at most. `train.py --epochs 30` goes on until validation loss has not improved for three epochs. With two seeds of three this helped: accuracy on the test reviews rose from 87.1 to 88.1% and from 86.7 to 89.3%. With the third, training stops at epoch 8 either way.
-
-## Results
-
-Accuracy on the same 5,000 test reviews. In brackets is the epoch with the lowest validation loss: its weights are the ones tested.
-
-| | Seed 42 | Seed 1 | Seed 2 |
-|---|---|---|---|
-| `train.py`, up to 10 epochs | 83.3% (epoch 5) | 87.1% (epoch 10) | 86.7% (epoch 10) |
-| the same with `--vocab all` | 86.4% (epoch 9) | 86.4% (epoch 10) | 86.8% (epoch 10) |
-| `train.py --epochs 30` | 83.3% (epoch 5) | 88.1% (epoch 15) | 89.3% (epoch 19) |
-
-For comparison: 87.4% in the notebook (epoch 10), 90.1% for the simple linear model, 49.2% for the same answer every time. All nine runs: [results/runs.csv](results/runs.csv).
-
-- **The seed matters a lot.** It sets the first weights and the order of the reviews. With the default seed, 42, validation loss stops improving after epoch 5 and the training ends early. The result stays here as it is: to pick a seed by its test score would be cheating.
-- **Vocabulary.** The notebook builds it from all 50,000 reviews, the test ones included. No answers leak this way, only the fact that a word exists. On average the second row is 0.8 points higher than the first. All of that comes from seed 42: with seed 1 it is 0.7 points lower, with seed 2 it is 0.1 higher. Three runs are too few to say whether the vocabulary is the reason.
-- **Repeated reviews.** 61 test reviews also occur in training, because the dataset has repeats. Without them the accuracy changes by at most 0.14 points.
-- **Test reviews are not used to choose anything.** 40,000 reviews train the network, 5,000 validation reviews choose the epoch and lower the learning rate, and 5,000 are scored once at the end of a run.
+The project began as a [notebook](SentimentClassificationModel.ipynb) that I ran on Kaggle: an LSTM with attention, **87.4%** of 5,000 test reviews judged right. `train.py` and `predict.py` repeat it with one command and stay as they were. It removes "not" before it reads, so it gave "A good film." and "Not a good film." the same 72%. The accuracy by epoch, nine more runs and the differences between the notebook and the script are in [results/README.md](results/README.md#the-original-network).
 
 ## Run it
 
-Python 3.12, no account needed.
+The page needs no build. The first command fetches the model and the runtime (82 MB):
 
 ```bash
 git clone https://github.com/LatkoArtem/Sentiment-Analysis-Model
 cd Sentiment-Analysis-Model
+python demo_files.py
+python -m http.server 4185 --directory demo      # http://localhost:4185
+```
+
+To train the models, use Python 3.12. The reviews download without an account:
+
+```bash
 python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python train.py
-python predict.py "I expected a masterpiece and got two hours of nothing."
+source .venv/bin/activate      # Windows: source .venv/Scripts/activate
+pip install -r requirements.txt -r requirements-new.txt
+python linear.py                    # the linear model, writes demo/linear.json, @@LINEAR_MIN@@
+python train_new.py network         # the new network
+python train_new.py distilbert      # DistilBERT, @@BERT_MIN@@ on an RTX 3050 laptop GPU
+python export.py out/distilbert-0   # the 8-bit file for the page
+python evaluation.py                # scores whatever has been trained on the same test
 ```
 
-In Git Bash on Windows the fourth line is `source .venv/Scripts/activate`. If PowerShell answers that running scripts is disabled, use cmd.
+On Windows this installs PyTorch without GPU support. For an NVIDIA GPU, first run `pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126`. A training that was interrupted goes on from its last save with the same command.
 
-`train.py` downloads the reviews (26 MB) into `data/`, trains the network and writes it to `out/model.pt`, about 40 MB. It is not in this repository. With an RTX 3050 laptop GPU the training took 5 minutes ([output](results/run.txt)). A CPU is much slower: one epoch took 31 minutes on a busy laptop ([output](results/cpu.txt)). To try it without a GPU, add `--epochs 1`, but such a model is right only about two times out of three.
+The original network: `python train.py`, then `python predict.py "A good film."` All its options are in `python train.py --help`.
 
-On Windows the command above installs PyTorch without GPU support. To use an NVIDIA GPU, run this right before `pip install -r requirements.txt`:
-
-```bash
-pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
-```
-
-Other runs from the table: `python train.py --vocab all`, `--seed 1`, `--epochs 30`. All options: `python train.py --help`. The same command on the same computer gave the same numbers every time. On a CPU they differ a little from the GPU ones.
-
-**Data.** The [IMDB dataset on Kaggle](https://www.kaggle.com/datasets/bhavikjikadara/imdb-dataset-sentiment-analysis), published by Bhavik Jikadara, the same file the notebook used. If the download fails, save `IMDB_dataset.csv` from that page and add `--data IMDB_dataset.csv`.
-
-**The notebook** needs two more packages and the reviews next to it. After `train.py` has downloaded them:
-
-```bash
-pip install notebook matplotlib
-python -c "import shutil; shutil.unpack_archive('data/imdb.zip')"
-jupyter notebook SentimentClassificationModel.ipynb
-```
-
-The notebook sets no seed, so your numbers will differ from the saved ones, and training may stop before the tenth epoch. The cell that draws the plots failed in that case. One line of it was corrected after the run on Kaggle, the saved outputs are from that run.
-
-Tests use made-up reviews. They run the notebook's own cells next to the scripts and check that both give the same words, the same split, and the same weights after training:
+The tests use made-up reviews and the saved answers. They need Node for the JavaScript part:
 
 ```bash
 python -m unittest -v
 ```
 
-## How the scripts differ from the notebook
-
-The text preparation, the network and the training settings are the same. On the real dataset the scripts get the same review lengths and the same vocabulary size, 83,171, as the notebook printed. Three things are different:
-
-- The vocabulary comes from the training reviews only. `--vocab all` brings back the notebook's way.
-- The best epoch is tested. The notebook tests the last one, which in its run was also the best.
-- The seed is fixed. The notebook does not set one, so its 87.4% cannot be repeated exactly.
-
 ## What it does not do yet
 
-- **It does not understand "not".** "Not", "no" and "nor" are on the list of common words that are removed.
-- **It glues some words together.** A line break in a review is deleted and not replaced with a space, so `slow.<br /><br />Good` becomes one word, `slowgood`.
-- **It drops the end of long reviews.** 8.4% of the reviews are longer than 256 positions.
-- **Padding is not hidden.** The LSTM and the attention also read the empty positions after a short review. What the attention looks at has not been checked.
-- **It knows only film reviews in English.** If it knows none of the words, it gives no answer. How well it works on other texts has not been measured.
-- **It cannot be compared with published results.** The dataset has a standard split of 25,000 and 25,000 reviews. This project makes its own, 80/10/10, as the notebook did.
+@@LIMITS@@
 
 ## License
 
-[MIT](LICENSE) for the code. The reviews belong to their authors.
+[MIT](LICENSE) for the code. DistilBERT is [distilbert-base-uncased](https://huggingface.co/distilbert/distilbert-base-uncased) by Hugging Face, [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The reviews are from the [IMDB dataset on Kaggle](https://www.kaggle.com/datasets/bhavikjikadara/imdb-dataset-sentiment-analysis), published by Bhavik Jikadara, and belong to their authors: the repository holds only their row numbers and hashes. The Noto Sans font is under the [SIL Open Font License](demo/fonts/LICENSE).

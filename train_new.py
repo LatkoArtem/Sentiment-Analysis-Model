@@ -113,13 +113,18 @@ def batches(lengths, size, seed):
 
 
 @torch.no_grad()
-def logits_of(model, items, device, size=64):
+def logits_of(model, items, device, pieces=8192):
+    """As many texts at a time as fit into this many pieces, so that long ones do not need more memory than training."""
     model.eval()
-    order, out = np.argsort([len(x) for x in items], kind='stable'), np.empty(len(items))
-    for start in range(0, len(order), size):
-        part = order[start:start + size]
+    order, out = np.argsort([len(x) for x in items], kind='stable')[::-1], np.empty(len(items))
+    start = 0
+    while start < len(order):
+        part = order[start:start + min(64, max(1, pieces // len(items[order[start]])))]
         with torch.autocast('cuda', torch.float16, enabled=device == 'cuda'):
             out[part] = model(*collate([items[i] for i in part], device)).float().cpu().numpy()
+        start += len(part)
+    if device == 'cuda':
+        torch.cuda.empty_cache()
     return out
 
 

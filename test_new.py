@@ -12,6 +12,7 @@ import pandas as pd
 import torch
 
 import evaluation
+import linear
 import train_new
 
 
@@ -59,6 +60,22 @@ class Preparation(unittest.TestCase):
         logits = r.normal(0, 2, 20_000)
         answers = r.random(20_000) < train_new.sigmoid(logits)
         self.assertAlmostEqual(train_new.find_temperature(logits * 1.8, answers), 1.8, delta=.1)
+
+
+class PairsOfWords(unittest.TestCase):
+    def test_a_pair_can_turn_the_answer(self):
+        r = np.random.default_rng(0)
+        texts, answers = [], []
+        for _ in range(400):
+            good, turned = r.integers(0, 2, 2)
+            texts.append(f"{r.choice(['A film', 'The plot', 'It'])} <br />is {'not ' if turned else ''}{'good' if good != turned else 'bad'}, {r.choice(['really', 'I think', 'so'])}")
+            answers.append(int(good))
+        table = pd.DataFrame({'text': texts, 'positive': answers})
+        for pairs, low, high in ((True, 1, 1), (False, .4, .8)):
+            count, found = linear.counter(texts, pairs)
+            self.assertTrue(low <= linear.accuracy(count, linear.fit(found, answers, alpha=.01), table) <= high, f'pairs {pairs}')
+        count, found = linear.counter(texts, without={'not'})
+        self.assertNotIn('not good', count.get_feature_names_out())
 
 
 class Interrupted(unittest.TestCase):
