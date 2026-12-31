@@ -2,7 +2,47 @@
 
 The short version is in the [main README](../README.md). This page keeps the comparison of the four models and the original run of the project.
 
-@@NEW@@
+## The test, fixed before any training
+
+- **5,000 reviews.** The same ones the first version of the project was tested on. [eval/test_reviews.csv](../eval/test_reviews.csv) holds their row numbers in the dataset, a hash of the text and the answer. 70 of them repeat a training review, 61 word for word and 9 with small edits. The main number leaves those 70 out.
+- **112 phrases with a negation.** [eval/negation.csv](../eval/negation.csv): 56 pairs written for this project, such as "Two hours without a single dull moment" and "Two hours without a single laugh". The two phrases of a pair share most words and have opposite answers, so a model that only collects good and bad words gets about half of them. Seven kinds, from a plain "not good" to a negation that turns nothing around.
+- **44 other phrases**, [eval/negation_dev.csv](../eval/negation_dev.csv), for looking at during the work.
+
+The files were committed before the first new model was trained. The interval is the middle 95% of 10,000 resamples; phrases are drawn in pairs. It shows how much the result depends on which reviews and phrases were asked. Every answer of every model is in [compare/reviews.csv](compare/reviews.csv) and [compare/phrases.csv](compare/phrases.csv), `python evaluation.py` counts the tables from them.
+
+## Four models
+
+@@MODELS@@
+
+## What keeping "not" gave
+
+The linear model shows it best, because nothing else changes between the rows and a training takes a minute:
+
+| The linear model reads | Test reviews | Phrases |
+|---|---|---|
+| **words and pairs, everything kept** | **92.4%** | **56.3%** |
+| words and pairs, without "not", "no", "nor" and endings in "n't" | 92.1% | 49.1% |
+| words and pairs, without the 198 common words the first network drops | 91.2% | 47.3% |
+| single words | 90.3% | 44.6% |
+| single words, without the negations | 90.2% | 44.6% |
+
+These are all 5,000 reviews. Source: [compare/linear.csv](compare/linear.csv), `python linear.py --compare`. The 20,000 features and the strength of the smoothing were chosen on the validation reviews: 40,000 features gave 0.2 points more and a file twice as large.
+
+@@NEGATION@@
+
+@@SHORT@@
+
+## Where DistilBERT is wrong
+
+@@WRONG@@
+
+## The file for the page
+
+@@INT8@@
+
+## Training
+
+@@TRAINING@@
 
 ## The original network
 

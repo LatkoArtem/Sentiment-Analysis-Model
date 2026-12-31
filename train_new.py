@@ -220,16 +220,20 @@ def main():
         model.train()
         for step in range(first, steps):
             part = order[step]
-            with torch.autocast('cuda', torch.float16, enabled=device == 'cuda'):
-                loss = nn.functional.binary_cross_entropy_with_logits(model(*collate([items[i] for i in part], device)), y_train[part % len(x_train)].to(device))
-            scaler.scale(loss).backward()
+            # A batch with a very long text is read in portions of 8,192 pieces: 64 texts of 512 would need 10 GB at once.
+            portions = np.array_split(part, max(1, -(-len(part) * max(len(items[i]) for i in part) // 8192)))
+            for portion in portions:
+                with torch.autocast('cuda', torch.float16, enabled=device == 'cuda'):
+                    loss = nn.functional.binary_cross_entropy_with_logits(model(*collate([items[i] for i in portion], device)), y_train[portion % len(x_train)].to(device))
+                    loss = loss * (len(portion) / len(part))
+                scaler.scale(loss).backward()
+                loss_sum += loss.item()
             scaler.unscale_(optimizer)
             nn.utils.clip_grad_norm_(model.parameters(), 1.)
             scaler.step(optimizer)
             scaler.update()
             optimizer.zero_grad(set_to_none=True)
             scheduler.step()
-            loss_sum += loss.item()
             now = time.time()
             spent, last = spent + now - last, now
             if (step + 1) % (20 if args.steps else 100) == 0:
