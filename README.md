@@ -29,7 +29,7 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 <img src="assets/screens/not.webp" alt="The answer to Not a good film: Negative, 94% sure. A table shows that without the word Not the sentence would be 83% positive" width="100%">
 
-The text you paste stays in the browser. The models know only English and only film reviews. To a text in another alphabet the page gives no answer, and when a text does not look like English it says that the answer means nothing. A single foreign word or a very short phrase can slip through.
+The text you paste stays in the browser. The models know only English and only film reviews. To a text in another alphabet the page gives no answer, and when a text does not look like English it says that the answer means nothing. Two or three words are often too few to tell, so there it speaks up only at a clear sign of another language, and a short foreign phrase can slip through. Now and then an English sentence of rare words gets the warning too: 41 of the 62,116 sentences in the 5,000 validation reviews did.
 
 ## Four models on the same test
 
