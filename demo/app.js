@@ -251,9 +251,10 @@ function drawCompare() {
       <td class="num" data-name="${head[3]}">${pc(s.pairs)}</td><td class="num" data-name="${head[4]}">${s.mb ? t.mb(num(s.mb, s.mb < 1 ? 1 : 0)) : ''}</td></tr>`
   }).join('')
   const mark = (p, good) => { const ok = (p > .5) === !!good, name = ok ? t.right : t.wrong; return `<span class="cell"><span class="${ok ? 'fine' : 'miss'}">${icon(ok ? 'ok' : 'miss')}</span><span class="hidden">${name}</span></span>` }
+  const open = Array.from(document.querySelectorAll('.report details'), group => group.open)      // stays as it was when the language changes
   const kinds = [...new Set(compare.phrases.map(p => p.kind))].map((kind, i) => {
     const rows = compare.phrases.filter(p => p.kind === kind)
-    return `<details ${i || innerWidth < 768 ? '' : 'open'}><summary><span>${t.kinds[kind]}</span>${list.map(m => `<span class="cell">${rows.filter(p => (p.answers[m] > .5) === !!p.positive).length}<span aria-hidden="true">/</span><span class="hidden"> / </span>${rows.length}</span>`).join('')}</summary>${rows.map(p =>
+    return `<details ${open[i] ?? (!i && innerWidth >= 768) ? 'open' : ''}><summary><span>${t.kinds[kind]}</span>${list.map(m => `<span class="cell">${rows.filter(p => (p.answers[m] > .5) === !!p.positive).length}<span aria-hidden="true">/</span><span class="hidden"> / </span>${rows.length}</span>`).join('')}</summary>${rows.map(p =>
       `<div class="row"><button type="button" class="phrase" data-text="${safe(p.text)}" aria-pressed="false"><i class="${p.positive ? 'up-text' : 'down-text'}" aria-hidden="true">${sign[p.positive ? 'up' : 'down']}</i><span lang="en">${safe(p.text)}</span><span class="hidden">, ${p.positive ? t.positive : t.negative}</span></button>${list.map(m => mark(p.answers[m], p.positive)).join('')}</div>`).join('')}</details>`
   }).join('')
   const mistakes = t.mistakes ? `<section><h2>${t.mistakesTitle}</h2><ul class="box mistakes">${t.mistakes.map(([what, why]) => `<li><b>${what}</b><p>${why}</p></li>`).join('')}</ul></section>` : ''

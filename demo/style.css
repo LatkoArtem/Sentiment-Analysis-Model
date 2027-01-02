@@ -96,13 +96,13 @@ summary:focus-visible { outline-offset: -2px }
 .examples .pair { margin-bottom: 4px }
 .examples .pair li + li { margin-top: 0 }
 .pick i { font-style: normal; font-weight: 650; width: 12px; flex: none }
-.pick { position: relative; display: flex; gap: 10px; width: 100%; min-height: 34px; padding: 6px 8px 6px 12px; border-radius: var(--radius); font-size: 14px; line-height: 1.55; transition: background var(--fast) }
+.pick { position: relative; display: flex; gap: 10px; width: 100%; min-height: 34px; padding: 6px 8px; border-radius: var(--radius); font-size: 14px; line-height: 1.55; transition: background var(--fast) }
 .pick:hover { background: var(--subtle) }
 .pick[aria-pressed=true], .row:has([aria-pressed=true]) { background: var(--action-soft) }
 .pick[aria-pressed=true]::before, .row:has([aria-pressed=true])::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 4px; border-radius: 4px; background: var(--action) }
 
 /* answer */
-#verdict { padding: 18px 20px 20px }
+#verdict { padding: 18px 16px 20px }
 .said { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px }
 .state { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding-inline: 12px 14px; border-radius: 17px; font-weight: 600; color: #fff; background: #59636e }
 .state svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round }
@@ -121,10 +121,10 @@ summary:focus-visible { outline-offset: -2px }
 .scale i:first-child { border-radius: 5px 2px 2px 5px } .scale i:last-child { border-radius: 2px 5px 5px 2px }
 .ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
 .aside { margin-top: 10px; color: var(--muted); font-size: 14px; text-wrap: pretty }
-.empty { padding: 28px 20px; color: var(--muted) }
+.empty { padding: 28px 16px; color: var(--muted) }
 #verdict > .empty { padding: 10px 0 } #verdict > .warn { margin-bottom: 14px }
 .broken :is(.tabs, .editor, .examples, #loading, #lines-box, #moved-box, .how) { display: none }
-#loading:not(:empty) { padding: 12px 20px 14px; border-top: 1px solid var(--hairline); font-size: 14px }
+#loading:not(:empty) { padding: 12px 16px 14px; border-top: 1px solid var(--hairline); font-size: 14px }
 #loading p { color: var(--muted) }
 #loading b { color: var(--text); font-weight: 600 }
 progress { display: block; width: 100%; height: 6px; margin-top: 8px; appearance: none; border: 0; border-radius: 3px; background: var(--hairline); overflow: hidden }
@@ -154,7 +154,7 @@ mark.d1 { background: var(--down-1) } mark.d2 { background: var(--down-2) } mark
 mark[class^=u] { text-decoration-color: var(--up) } mark[class^=d] { text-decoration-style: wavy; text-decoration-thickness: 1.5px; text-decoration-color: var(--down) }
 mark.u1, mark.d1 { text-decoration-thickness: 1px }
 .waiting { color: var(--muted) }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); background: var(--subtle); border-radius: 0 0 5px 5px }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); background: var(--subtle); border-radius: 0 0 5px 5px; text-wrap: pretty }
 .legend mark { color: var(--text); cursor: default; padding-inline: 3px }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
@@ -245,10 +245,14 @@ footer::before { content: ""; display: block; border-top: 1px solid var(--border
   .range { margin-left: 0 }
 }
 @media (max-width: 767px) {
-  .bar, main, footer { padding-inline: 16px } .bar { gap: 12px; height: 60px } .tabs { padding-inline: 8px }
+  .bar, main, footer { padding-inline: 16px } .bar { gap: 12px; height: 52px } .tabs { padding-inline: 8px }
   .lang button { height: 40px } .code { font-size: 13px }
-  main { padding-block: 20px 40px }
+  main { padding-block: 16px 40px }
   h1 { font-size: 22px }
+  /* The answer and the button for DistilBERT belong on the first screen. */
+  #review, .write, .answer { gap: 12px } .lead { margin-top: -4px } .box-head { padding-block: 0 } .box-foot { padding-block: 6px }
+  textarea { padding-block: 10px; line-height: 1.5 }
+  #verdict { padding-block: 14px } .scale { margin-top: 14px } #loading:not(:empty) { padding-top: 10px }
   .pick, .quiet, .button, .models button, .report .phrase { min-height: 40px }
   .wide, .range { display: none }
   .models { width: 100%; margin-left: 0 } .models.single { display: none } .models button { flex: 1; text-align: center }
@@ -264,7 +268,7 @@ footer::before { content: ""; display: block; border-top: 1px solid var(--border
   .report .names, .report .row, .report summary { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-inline: 12px }
   .report .names { position: sticky; top: 0; background: var(--canvas); z-index: 1; font-size: 12px } .report .names span:first-child { display: none } .report .names span + span { padding-inline: 4px }
   .report summary > :first-child, .report .row > :first-child { grid-column: 1 / -1 }
-  .report summary { padding-block: 10px; gap: 6px 0 } .report summary::before { left: auto; right: 16px; top: 18px }
+  .report summary { padding-block: 10px; gap: 6px 0 } .report summary > :first-child { padding-right: 24px } .report summary::before { left: auto; right: 16px; top: 18px }
   .report .row { padding-block: 6px 10px }
   .four tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 16px; border-top: 1px solid var(--hairline); align-items: center }
   .four tr:first-child { border-top: 0 }

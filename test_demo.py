@@ -79,7 +79,13 @@ class Sentences(unittest.TestCase):
                  # stops that end nothing
                  'Good songs, jokes, etc. but dull.': ['Good songs, jokes, etc. but dull.'], 'e.g. the one vs. the other, at 9 p.m. or so': ['e.g. the one vs. the other, at 9 p.m. or so'],
                  'Airplane! is funny. "Why?" she asks.': ['Airplane! is funny.', '"Why?" she asks.'], 'See imdb.com for more. "Mr. Deeds" too.': ['See imdb.com for more.', '"Mr. Deeds" too.'],
-                 "It can't. He won't.": ["It can't.", "He won't."]}
+                 "It can't. He won't.": ["It can't.", "He won't."],
+                 # no space after the stop
+                 'great movie!great cast!': ['great movie!', 'great cast!'], 'bad film?yes.': ['bad film?', 'yes.'], 'Best film of 2019.It was great.': ['Best film of 2019.', 'It was great.'],
+                 'so dull.i fell asleep.': ['so dull.', 'i fell asleep.'], '10/10!!would watch again': ['10/10!!', 'would watch again'],
+                 'This is sh!t, he don?t care.': ['This is sh!t, he don?t care.'], 'Mrs.Doubtfire and Airplane!is funny': ['Mrs.Doubtfire and Airplane!is funny'],
+                 'It took 3.5 hours, see www.imdb.com or youtube.com/watch?v=ab.': ['It took 3.5 hours, see www.imdb.com or youtube.com/watch?v=ab.'],
+                 '1. The plot is thin. 2.The cast is fine.': ['1. The plot is thin.', '2.The cast is fine.']}
         for (text, expected), got in zip(cases.items(), javascript(list(cases))):
             self.assertEqual(got['sentences'], expected, text)
 
@@ -91,8 +97,11 @@ class Sentences(unittest.TestCase):
 class Language(unittest.TestCase):
     """The page warns when a text is not in English. The neutral sentences use few words the linear model knows."""
     def test_english_and_other_languages(self):
-        english = ['The blender broke after two days and the shop refused a refund.', 'He walks into a bar and orders a drink before the credits roll.', 'Boring.', "It's ok", 'Amélie is a café film']
-        other = ['Una película maravillosa', 'Ce film est magnifique. Les acteurs sont formidables.', 'Ein wunderbarer Film', 'Świetny film, polecam', 'Цей фільм мені дуже сподобався', 'Фільм Inception чудовий']
+        english = ['The blender broke after two days and the shop refused a refund.', 'He walks into a bar and orders a drink before the credits roll.', 'Boring.', "It's ok", 'Amélie is a café film',
+                   # short, in words the linear model does not know, or with a foreign title
+                   'Instant classic', 'Overhyped garbage', 'Loved Pacino.', 'Meh, overrated', 'Tom Hanks. Brilliant!', 'Total snoozefest', 'Pure cliché', 'An enjoyably warped treat.',
+                   'Legally blonde was an excellent film.', 'Das Boot rocks', 'La Dolce Vita aged beautifully']
+        other = ['Una película maravillosa', 'Ce film est magnifique. Les acteurs sont formidables.', 'Ein wunderbarer Film', 'Świetny film, polecam', 'Nicht gut', "C'était génial", 'Filmul este foarte bun', 'Цей фільм мені дуже сподобався', 'Фільм Inception чудовий']
         for text, got in zip(english + other, javascript(english + other)):
             self.assertEqual(got['foreign'], text in other, text)
         ours = evaluation.phrases()['text'].tolist() + [e['text'] for e in evaluation.examples()]
