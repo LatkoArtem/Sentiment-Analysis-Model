@@ -1,6 +1,7 @@
 """One test for every model: the same 5,000 reviews and the same phrases with a negation.
 
-    python evaluation.py                writes results/compare/ from the answers the models left in out/answers/
+    python evaluation.py                counts the tables of results/compare/ and the numbers of the page from the saved answers.
+                                        What a model has just left in out/answers/ is added to them or takes the place of the old
     python evaluation.py --write-list   writes eval/test_reviews.csv, done once, before any model of the comparison was trained
 
 Every model hands its probabilities to save_answers(). Nothing here is used to choose settings: that is what the 5,000
@@ -112,7 +113,7 @@ PAGE = {'first': 'first-', 'linear': 'linear', 'network': 'network-', 'distilber
 
 
 def for_page(on_reviews, on_phrases, on_examples, training):
-    """demo/compare.json: the numbers and the recorded answers."""
+    """The content of demo/compare.json: the numbers and the recorded answers."""
     test, neg, models, shown = pd.read_csv(LIST), phrases(), {}, {}
     for name, start in PAGE.items():
         runs = [c for c in on_reviews if re.fullmatch(start + r'\d*', c)]
@@ -132,8 +133,8 @@ def for_page(on_reviews, on_phrases, on_examples, training):
     answers = lambda table, i: {name: float(table[run][i].round(4)) for name, run in shown.items()}
     page['phrases'] = [{**row, 'answers': answers(on_phrases, i)} for i, row in enumerate(neg.to_dict('records'))]
     page['examples'] = [{'key': e['key'], 'answers': answers(on_examples, i)} for i, e in enumerate(examples())]
-    tidy = lambda x: {k: tidy(v) for k, v in x.items()} if isinstance(x, dict) else [tidy(v) for v in x] if isinstance(x, list) else round(x, 4) if isinstance(x, float) else x
-    Path('demo/compare.json').write_text(json.dumps(tidy(page), ensure_ascii=False, separators=(',', ':')) + '\n', 'utf-8', newline='\n')
+    tidy = lambda x: {k: tidy(v) for k, v in x.items()} if isinstance(x, dict) else [tidy(v) for v in x] if isinstance(x, list) else round(x, 6) if isinstance(x, float) else x
+    return json.dumps(tidy(page), ensure_ascii=False, separators=(',', ':')) + '\n'
 
 
 def read_first(path, name):
@@ -155,7 +156,7 @@ def read_first(path, name):
 
 
 def trainings(names):
-    """results/compare/training.csv: one line for every training, with its size in MB as the file people would keep."""
+    """The table of results/compare/training.csv: one line for every training, with its size in MB as the file people would keep."""
     saved = RESULTS / 'training.csv'
     old = pd.read_csv(saved) if saved.exists() else pd.DataFrame({'name': []})
     rows = []
@@ -174,11 +175,20 @@ def trainings(names):
             rows.append({'name': name, 'mb': round(path.stat().st_size / 1e6, 1)})
             if path.suffix == '.onnx':
                 rows[-1]['made_from'] = json.loads(path.with_name('distilbert.json').read_text('utf-8'))['training']
-    new = pd.DataFrame(rows)
-    table = pd.concat([old[~old['name'].isin(new['name'])], new]).sort_values('name')
-    table = table.astype({c: 'Int64' for c in ('seed', 'epochs', 'best_epoch') if c in table})
-    table.to_csv(saved, index=False, lineterminator='\n')
-    return table.set_index('name')
+    table = pd.concat([old[~old['name'].isin([row['name'] for row in rows])], pd.DataFrame(rows)]).sort_values('name')
+    return table.astype({c: 'Int64' for c in ('seed', 'epochs', 'best_epoch') if c in table})
+
+
+def answers(part, rows):
+    """rows with a column of answers for every model: the saved ones, and the new ones from out/answers/ added or in their place."""
+    saved = RESULTS / f'{part}.csv'
+    table = rows.merge(pd.read_csv(saved), how='left') if saved.exists() else rows
+    new = {f.name.removesuffix(f'.{part}.txt'): np.loadtxt(f).round(4) for f in ANSWERS.glob(f'*.{part}.txt')}
+    table = table.assign(**new)
+    table = table[[*rows, *sorted(set(table) - set(rows))]]
+    if table.isna().any(axis=None):
+        raise SystemExit(f'No answers to some of the {part} from: {", ".join(table.columns[table.isna().any()])}')
+    return table
 
 
 def main():
@@ -191,18 +201,23 @@ def main():
     if args.read:
         return read_first(*args.read)
 
-    names = sorted(f.name.removesuffix('.reviews.txt') for f in ANSWERS.glob('*.reviews.txt'))
-    on_reviews, on_phrases, on_examples = (pd.DataFrame({n: np.loadtxt(ANSWERS / f'{n}.{part}.txt') for n in names}) for part in ('reviews', 'phrases', 'examples'))
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    pd.concat([pd.read_csv(LIST)[['row']], on_reviews.round(4)], axis=1).to_csv(RESULTS / 'reviews.csv', index=False, lineterminator='\n')
-    pd.concat([phrases(), on_phrases.round(4)], axis=1).to_csv(RESULTS / 'phrases.csv', index=False, lineterminator='\n')
-    pd.concat([pd.DataFrame({'example': [e['key'] for e in examples()]}), on_examples.round(4)], axis=1).to_csv(RESULTS / 'examples.csv', index=False, lineterminator='\n')
+    tables = {part: answers(part, rows) for part, rows in {'reviews': pd.read_csv(LIST)[['row']], 'phrases': phrases(),
+                                                           'examples': pd.DataFrame({'example': [e['key'] for e in examples()]})}.items()}
+    names = list(tables['reviews'].columns[1:])
+    on_reviews, on_phrases, on_examples = (table[names] for table in tables.values())
     groups = {n: [n] for n in names} | {f'{g}, average': runs for g in dict.fromkeys(re.sub(r'-\d+$', '', n) for n in names)
                                         if len(runs := [n for n in names if re.fullmatch(re.escape(g) + r'-\d+', n)]) > 1}
-    table = pd.DataFrame([{'model': g, **score(on_reviews[runs], on_phrases[runs])} for g, runs in groups.items()]).round(4)
-    table.to_csv(RESULTS / 'metrics.csv', index=False, lineterminator='\n')
-    print(table.to_string(index=False))
-    for_page(on_reviews, on_phrases, on_examples, trainings(names))
+    # Rounded here only so far that the last digit people read is not rounded twice.
+    tables['metrics'] = pd.DataFrame([{'model': g, **score(on_reviews[runs], on_phrases[runs])} for g, runs in groups.items()]).round(6)
+    tables['training'] = trainings(names)
+    page = for_page(on_reviews, on_phrases, on_examples, tables['training'].set_index('name'))
+
+    # Everything is counted by now, so a failure above leaves the saved files as they were.
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    for name, table in tables.items():
+        table.to_csv(RESULTS / f'{name}.csv', index=False, lineterminator='\n')
+    Path('demo/compare.json').write_text(page, 'utf-8', newline='\n')
+    print(tables['metrics'].to_string(index=False))
 
 
 if __name__ == '__main__':
