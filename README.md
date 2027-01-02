@@ -9,7 +9,7 @@ Reads a film review in English and says whether it is positive or negative, sent
 
 **[Open the live demo](https://latkoartem.github.io/Sentiment-Analysis-Model/)**, in English or Ukrainian.
 
-<img src="assets/screens/review.webp" alt="The answer of the page to a review of seven sentences: Positive, 95% sure. Below it every sentence with a sign and a percentage of its own and the words that moved it underlined, then a table of the sentences that moved the whole answer most" width="100%">
+<img src="assets/screens/review.webp" alt="The answer of the page to a review of seven sentences: Positive, 95% sure. Below it every sentence with a sign, its share of positive and the words that moved it underlined, then a table of the sentences that mattered most for the whole answer" width="100%">
 
 | **94.5%** | **76.8%** | **68 MB** |
 |---|---|---|
@@ -23,23 +23,23 @@ Reads a film review in English and says whether it is positive or negative, sent
 ## What you can do with it
 
 - Paste a review or choose an example. The answer, a mark for every sentence and the coloured words follow at once from a small linear model, then from DistilBERT when it has loaded (68 MB, kept by the browser).
-- Point at a word to see what the sentence would be without it.
-- Compare pairs such as "Two hours without a single dull moment" and "Two hours without a single laugh".
+- Point at a word, tap it or reach it with the keyboard to see what the sentence would be without it.
+- Compare pairs such as "A good film." and "Not a good film." DistilBERT tells these two apart. With "Two hours without a single dull moment" it still fails.
 - Open "Compare models" to see how four models answered the same text and all 112 phrases of the negation test.
 
 <img src="assets/screens/not.webp" alt="The answer to Not a good film: Negative, 94% sure. A table shows that without the word Not the sentence would be 83% positive" width="100%">
 
-The text you paste stays in the browser. The models know only English and only film reviews; for another language the page says that the answer means nothing.
+The text you paste stays in the browser. The models know only English and only film reviews. To a text in another alphabet the page gives no answer, and when a text does not look like English it says that the answer means nothing. A single foreign word or a very short phrase can slip through.
 
 ## Four models on the same test
 
-The 5,000 reviews and the 112 phrases were [chosen and committed](results/README.md#the-test-fixed-before-any-training) before any new model was trained. The phrases come in pairs with almost the same words and opposite answers, so a model that only collects good and bad words gets about half of them.
+The 5,000 reviews and the 112 phrases were [chosen](results/README.md#the-test-fixed-before-any-training) and [committed](https://github.com/LatkoArtem/Sentiment-Analysis-Model/commit/b801a58108735e20ec1a2d08f644a7917db85dc4) before any new model was trained. The phrases come in pairs with almost the same words and opposite answers, so a model that only collects good and bad words gets about half of them.
 
 | Model | Reviews judged right | Phrases judged right | Both of a pair | Size |
 |---|---|---|---|---|
-| First network, "not" removed, 3 runs | 85.8% (84.9 to 86.6) | 46.1% (41 to 51) | 6.6% | 40 MB |
+| First network, "not" removed, 3 runs | 85.8% (84.9 to 86.6) | 46.1% (41 to 51) | 6.5% | 40 MB |
 | Linear, words and pairs of words | 92.3% (91.6 to 93.1) | 56.3% (47 to 65) | 28.6% | 0.3 MB |
-| New network from nothing, "not" kept, 3 runs | 92.1% (91.5 to 92.8) | 54.2% (47 to 62) | 22.6% | 17 MB |
+| New network from nothing, "not" kept, 3 runs | 92.1% (91.4 to 92.8) | 54.2% (47 to 62) | 22.6% | 17 MB |
 | **DistilBERT, in the browser** | **94.5%** (93.9 to 95.2) | **76.8%** (69 to 85) | **60.7%** | 68 MB |
 
 In brackets are 95% intervals. 70 of the 5,000 reviews repeat a training review and are not counted here. Several runs are averaged.
@@ -86,18 +86,20 @@ To train the models, use Python 3.12. The reviews download without an account:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate      # Windows: source .venv/Scripts/activate
+source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1 in PowerShell, source .venv/Scripts/activate in Git Bash
 pip install -r requirements.txt -r requirements-new.txt
 python linear.py                                  # the linear model, writes demo/linear.json, about a minute
 python train_new.py network                       # the new network
 python train_new.py distilbert --short            # DistilBERT, half an hour on an RTX 3050 laptop GPU
 python export.py out/distilbert-short-0 --check   # the 8-bit file for the page and its score
-python evaluation.py                              # scores whatever has been trained on the same test
+python evaluation.py                              # adds the new answers to the saved ones and counts the tables again
 ```
 
 On Windows this installs PyTorch without GPU support. For an NVIDIA GPU, first run `pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126`. A training that was interrupted goes on from its last save with the same command.
 
 The original network: `python train.py`, then `python predict.py "A good film."` All its options are in `python train.py --help`.
+
+In a fresh clone `python evaluation.py` counts the table above from the saved answers, without any training.
 
 The tests use made-up reviews and the saved answers. They need Node for the JavaScript part:
 
