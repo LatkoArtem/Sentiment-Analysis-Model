@@ -83,7 +83,7 @@ class Sentences(unittest.TestCase):
                  # no space after the stop
                  'great movie!great cast!': ['great movie!', 'great cast!'], 'bad film?yes.': ['bad film?', 'yes.'], 'Best film of 2019.It was great.': ['Best film of 2019.', 'It was great.'],
                  'so dull.i fell asleep.': ['so dull.', 'i fell asleep.'], '10/10!!would watch again': ['10/10!!', 'would watch again'],
-                 'This is sh!t, he don?t care.': ['This is sh!t, he don?t care.'], 'Mrs.Doubtfire and Airplane!is funny': ['Mrs.Doubtfire and Airplane!is funny'],
+                 'This is cr!p, P!nk don?t care.': ['This is cr!p, P!nk don?t care.'], 'Mrs.Doubtfire and Airplane!is funny': ['Mrs.Doubtfire and Airplane!is funny'],
                  'It took 3.5 hours, see www.imdb.com or youtube.com/watch?v=ab.': ['It took 3.5 hours, see www.imdb.com or youtube.com/watch?v=ab.'],
                  '1. The plot is thin. 2.The cast is fine.': ['1. The plot is thin.', '2.The cast is fine.']}
         for (text, expected), got in zip(cases.items(), javascript(list(cases))):

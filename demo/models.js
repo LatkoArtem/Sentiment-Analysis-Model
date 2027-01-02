@@ -106,7 +106,7 @@ const TITLE = /(?:^|[\s("“‘\[])(?:Mr|Mrs|Ms|Dr|St|vs|[A-Z])\.$/
 const SHORT = /(?:^|[\s("“‘\[])(?:mr|mrs|ms|dr|st|jr|sr|prof|inc|ltd|co|bros|vs|etc|ex|esp|approx|feat|incl|min|mins|hrs|yrs|lbs|vol|pt|ep|\p{L}|\p{L}(?:\.\p{L})+)\.$/iu
 // "Airplane! is funny": a name with a mark of its own, and the sentence goes on.
 const NAME = /\p{Lu}\p{Ll}+[!?]+$/u, GOES_ON = /^\s*(?:is|was|isn't|wasn't|are|were|has|had|does|did|will|would|and|or|as|in|on|at|for|from|with|which|that)\s/
-// A stop without a space after it needs a whole word on both sides: "great movie!great cast", but not "sh!t", "don?t", "3.5" or "watch?v=".
+// A stop without a space after it needs a whole word on both sides: "great movie!great cast", but not "P!nk", "don?t", "3.5" or "watch?v=".
 const WORD_BEFORE = /(?=\p{L}*[aeiouy])\p{L}{2,}[.!?]+$/iu, WORD_AFTER = /^(?!(?:re|ve|ll)\b)(?:[ia]|\p{L}{2,})(?:['’]\p{L}+)?(?![\p{L}\p{N}_=&/@])/iu
 const ADDRESS = /:\/\/|www\.|@|\.(?:com?|net|org|uk|tv|edu|gov|info|html?)\b/i
 
