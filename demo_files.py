@@ -16,6 +16,7 @@ from pathlib import Path
 RELEASE = 'https://github.com/LatkoArtem/Sentiment-Analysis-Model/releases/download/distilbert-v1/'
 MODEL = ['distilbert-int8.onnx', 'vocab.txt', 'distilbert.json']
 RUNTIME = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/'
+# The two modules are saved as .js: on Windows, Python serves .mjs as plain text, and a browser does not run a module of that type.
 HASHES = {
     'ort.wasm.min.mjs': 'c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234',
     'ort-wasm-simd-threaded.mjs': '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3',
@@ -42,7 +43,7 @@ def main():
     p.add_argument('--model', type=Path)
     args = p.parse_args()
     for name, expected in HASHES.items():
-        path = DEMO / 'vendor' / name
+        path = DEMO / 'vendor' / name.replace('.mjs', '.js')
         if not path.exists() or digest(path) != expected:
             fetch(RUNTIME + name, path)
         if digest(path) != expected:

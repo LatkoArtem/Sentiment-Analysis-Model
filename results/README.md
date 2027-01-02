@@ -8,15 +8,15 @@ The short version is in the [main README](../README.md). This page keeps the com
 - **112 phrases with a negation.** [eval/negation.csv](../eval/negation.csv): 56 pairs written for this project, such as "Two hours without a single dull moment" and "Two hours without a single laugh". The two phrases of a pair share most words and have opposite answers, so a model that only collects good and bad words gets about half of them. Seven kinds, from a plain "not good" to a negation that turns nothing around.
 - **44 other phrases**, [eval/negation_dev.csv](../eval/negation_dev.csv), for looking at during the work.
 
-The files were committed before the first new model was trained. The interval is the middle 95% of 10,000 resamples; phrases are drawn in pairs. It shows how much the result depends on which reviews and phrases were asked. Every answer of every model is in [compare/reviews.csv](compare/reviews.csv) and [compare/phrases.csv](compare/phrases.csv), `python evaluation.py` counts the tables from them.
+The files were [committed on 30 December, 21:08 UTC](https://github.com/LatkoArtem/Sentiment-Analysis-Model/commit/b801a58108735e20ec1a2d08f644a7917db85dc4), before the first new model was trained. The main branch holds the whole comparison as one commit, the steps are in [pull request 2](https://github.com/LatkoArtem/Sentiment-Analysis-Model/pull/2/commits). The interval is the middle 95% of 10,000 resamples; phrases are drawn in pairs. It shows how much the result depends on which reviews and phrases were asked. Every answer of every model is in [compare/reviews.csv](compare/reviews.csv) and [compare/phrases.csv](compare/phrases.csv), and `python evaluation.py` counts the tables and the numbers of the page from them. After a new training it first adds the answers of that model.
 
 ## Four models
 
 | | 4,930 reviews | 112 phrases | Both of a pair |
 |---|---|---|---|
-| First network, average of 3 runs | 85.8% (84.9 to 86.6) | 46.1% (41 to 51) | 6.6% |
+| First network, average of 3 runs | 85.8% (84.9 to 86.6) | 46.1% (41 to 51) | 6.5% |
 | Linear model | 92.3% (91.6 to 93.1) | 56.3% (47 to 65) | 28.6% |
-| New network, average of 3 runs | 92.1% (91.5 to 92.8) | 54.2% (47 to 62) | 22.6% |
+| New network, average of 3 runs | 92.1% (91.4 to 92.8) | 54.2% (47 to 62) | 22.6% |
 | DistilBERT, whole reviews only | 94.2% (93.6 to 94.9) | 72.3% (64 to 79) | 50.0% |
 | DistilBERT, also single sentences | 94.5% (93.8 to 95.1) | 78.6% (71 to 86) | 62.5% |
 | **The same in 8 bits, in the page** | **94.5%** (93.9 to 95.2) | **76.8%** (69 to 85) | **60.7%** |
@@ -62,7 +62,7 @@ The page reads single sentences, and in training DistilBERT had only seen whole 
 | 5,000 validation reviews | 93.8% | **94.6%** |
 | 44 other phrases | 79.5% | 79.5% |
 
-**The rule I had set was not met.** Before the run I wrote in the commit that the second version would be used if it was better on the 44 phrases and lost at most 0.3 points on the validation reviews. It is not better on the phrases, both get 35 of 44. I took it all the same, because it is 0.8 points better on the validation reviews, the measure every other choice here was made by. This was decided and committed before I saw its result on the test. The first version stays in the tables.
+**The rule I had set was not met.** Before the run I wrote [in the commit](https://github.com/LatkoArtem/Sentiment-Analysis-Model/commit/9db1d81ec42afeb51154a6febd43690bec395390), 31 December, 00:55 UTC, that the second version would be used if it was better on the 44 phrases and lost at most 0.3 points on the validation reviews. It is not better on the phrases, both get 35 of 44. I took it all the same, because it is 0.8 points better on the validation reviews, the measure every other choice here was made by. This was decided and [committed](https://github.com/LatkoArtem/Sentiment-Analysis-Model/commit/6aef944042a5515cd1cce5e190983c8333be67b1) before I saw its result on the test. The first version stays in the tables.
 
 ## Where DistilBERT is wrong
 

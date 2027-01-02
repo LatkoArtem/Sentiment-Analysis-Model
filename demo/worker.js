@@ -1,5 +1,5 @@
 // DistilBERT in a separate thread, so the page never freezes. Sends the answers step by step and drops old work when the text changes.
-import * as ort from './vendor/ort.wasm.min.mjs'
+import * as ort from './vendor/ort.wasm.min.js'
 import { WordPiece, positive } from './models.js'
 
 let session, pieces, settings, current = 0
@@ -43,7 +43,8 @@ async function load() {
     if (done - told > 5e5 || done === settings.bytes) postMessage({ type: 'progress', done: told = done, total: settings.bytes })
   })
   ort.env.wasm.numThreads = 1      // more threads need headers that GitHub Pages does not send
-  ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href
+  const vendor = name => new URL(`./vendor/ort-wasm-simd-threaded.${name}`, import.meta.url).href
+  ort.env.wasm.wasmPaths = { mjs: vendor('js'), wasm: vendor('wasm') }
   session = await ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: ['wasm'] })
   await scores(['Warm up.'])
   postMessage({ type: 'ready' })
@@ -66,7 +67,7 @@ async function scores(texts, still = () => true, each = () => {}) {
   return out
 }
 
-/** lines: places of the sentences. words: places of the words with the number of their sentence. */
+/** lines: places of the sentences. words: places of the words with the number of their sentence and their own number. */
 async function read({ id, text, lines, words }) {
   const still = () => id === current, tell = message => postMessage({ type: 'answer', id, ...message })
   const started = performance.now()
@@ -79,8 +80,8 @@ async function read({ id, text, lines, words }) {
   tell({ alone })
   const total = words.length + (lines.length > 1 ? lines.length : 0)
   let done = 0
-  const count = kind => found => { done += found.length; tell({ [kind]: found, done, total }) }
-  if (!await scores(words.map(([start, end, n]) => text.slice(lines[n][0], start) + text.slice(end, lines[n][1])), still, count('words'))) return
+  const count = (kind, number = i => i) => found => { done += found.length; tell({ [kind]: found.map(([i, p]) => [number(i), p]), done, total }) }
+  if (!await scores(words.map(([start, end, n]) => text.slice(lines[n][0], start) + text.slice(end, lines[n][1])), still, count('words', i => words[i][3]))) return
   if (lines.length > 1 && !await scores(lines.map(([start, end]) => text.slice(0, start) + text.slice(end)), still, count('without'))) return
   tell({ finished: true, seconds: (performance.now() - started) / 1000 })
 }
