@@ -99,7 +99,7 @@ summary:focus-visible { outline-offset: -2px }
 .pick { position: relative; display: flex; gap: 10px; width: 100%; min-height: 34px; padding: 6px 8px; border-radius: var(--radius); font-size: 14px; line-height: 1.55; transition: background var(--fast) }
 .pick:hover { background: var(--subtle) }
 .pick[aria-pressed=true], .row:has([aria-pressed=true]) { background: var(--action-soft) }
-.pick[aria-pressed=true]::before, .row:has([aria-pressed=true])::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 4px; border-radius: 4px; background: var(--action) }
+.pick[aria-pressed=true]::before, .row:has([aria-pressed=true])::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 3px; background: var(--action) }
 
 /* answer */
 #verdict { padding: 18px 16px 20px }
@@ -194,7 +194,7 @@ th:first-child, td:first-child { padding-left: 16px } th:last-child, td:last-chi
 .meter { display: inline-flex; gap: 2px; width: calc(100% - 112px); height: 8px; vertical-align: 1px }
 .meter i { min-width: 2px; border-radius: 2px; background: var(--down) } .meter i:last-child { background: var(--up) }
 .source { color: var(--muted); font-size: 13px }
-.scores .name { font-weight: 600 } .scores .name small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); max-width: 62ch }
+.scores .name { font-weight: 600 } .scores .name small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); max-width: 62ch; text-wrap: pretty }
 .scores tr.best { background: var(--action-soft) }
 .scores b { font-weight: 600 }
 .scores td small { font-size: 13px; color: var(--muted) }
