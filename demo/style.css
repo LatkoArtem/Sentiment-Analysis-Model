@@ -163,7 +163,7 @@ td { padding: 9px 12px; border-top: 1px solid var(--hairline); vertical-align: m
 th:first-child, td:first-child { padding-left: 16px } th:last-child, td:last-child { padding-right: 16px }
 .num { text-align: right; white-space: nowrap }
 #moved .what { overflow-wrap: anywhere }
-#moved .what > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+#moved .what > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden }
 #moved .what .no { float: left; width: 20px; padding: 0; text-align: left; line-height: 22.5px } #moved .no + span { margin-left: 20px }
 #moved .effect, #moved .num[data-name] { width: 190px } #moved .effect div { display: flex; align-items: center; gap: 12px } #moved .effect .num { width: 34px; flex: none } #moved .unit { display: none }
 #moved .num { white-space: nowrap }
@@ -258,7 +258,7 @@ footer::before { content: ""; display: block; border-top: 1px solid var(--border
   .cols { padding-inline: 58px 12px }
   #moved thead, #moved .shift { display: none } #moved .unit { display: inline }
   #moved tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 16px; border-top: 1px solid var(--hairline) } #moved tr:first-child { border-top: 0 }
-  #moved td { padding: 0; border: 0 } #moved .what { width: 100% } #moved .what > span:last-child { -webkit-line-clamp: 3 }
+  #moved td { padding: 0; border: 0 } #moved .what { width: 100% }
   #moved .effect, #moved .num[data-name] { width: auto } #moved .effect .num { width: auto } #moved .what:has(.no) + .effect { padding-left: 20px }
   #moved td[data-name]::before { content: attr(data-name) " "; color: var(--muted); font-size: 13px }
   .report .names, .report .row, .report summary { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-inline: 12px }
